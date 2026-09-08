@@ -56,4 +56,18 @@ public final class PotPvPLang {
      */
     public static final String ERROR_WHILE_STARTING_MATCH = ChatColor.RED + "There was an error starting the match, please contact an admin.";
 
+
+    public static final ChatColor getAccuracyColor(int accuracy) {
+        if (accuracy < 60) {
+            return ChatColor.DARK_RED;
+        } else if (accuracy < 80) {
+            return ChatColor.RED;
+        } else if (accuracy < 90) {
+            return ChatColor.YELLOW;
+        } else if (accuracy < 100){
+            return ChatColor.GREEN;
+        } else {
+            return ChatColor.GOLD;
+        }
+    }
 }

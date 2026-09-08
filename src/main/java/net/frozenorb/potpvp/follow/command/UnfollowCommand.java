@@ -27,6 +27,13 @@ public final class UnfollowCommand {
             spectating.removeSpectator(sender);
         }
 
+        if (PotPvPSI.getInstance().getReplayService() != null
+                && PotPvPSI.getInstance().getReplayService().busy(sender.getUniqueId())) {
+
+            PotPvPSI.getInstance().getReplayService().leave(sender, null);
+            return;
+        }
+
         followHandler.stopFollowing(sender);
     }
 

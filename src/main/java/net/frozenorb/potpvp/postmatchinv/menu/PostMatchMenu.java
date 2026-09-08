@@ -2,17 +2,10 @@ package net.frozenorb.potpvp.postmatchinv.menu;
 
 import com.google.common.base.Preconditions;
 
-import com.google.common.collect.ImmutableList;
-import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
-import net.frozenorb.potpvp.PotPvPLang;
 import net.frozenorb.potpvp.PotPvPSI;
 import net.frozenorb.potpvp.kittype.HealingMethod;
-import net.frozenorb.potpvp.lobby.menu.matchhistory.MatchHistoryMenu;
-import net.frozenorb.potpvp.lobby.menu.matchhistory.MatchHistoryMenuButton;
-import net.frozenorb.potpvp.lobby.menu.statistics.StatisticsMenu;
 import net.frozenorb.potpvp.match.MatchHandler;
-import net.frozenorb.potpvp.postmatchinv.PostMatchInvHandler;
 import net.frozenorb.potpvp.postmatchinv.PostMatchPlayer;
 import net.frozenorb.potpvp.util.InventoryUtils;
 import net.frozenorb.potpvp.util.MongoUtils;
@@ -24,7 +17,6 @@ import net.frozenorb.qlib.util.UUIDUtils;
 import org.bson.Document;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
@@ -36,6 +28,9 @@ public final class PostMatchMenu extends Menu {
     private List<PostMatchPlayer> postMatchPlayerlist = new ArrayList<>();
     private String matchId;
     private UUID uuid;
+    private UUID returnOwner;
+    private java.util.function.Consumer<Player> returnMenu;
+    public PostMatchMenu withReturn(UUID owner, java.util.function.Consumer<Player> menu) { returnOwner = owner; returnMenu = menu; return this; }
 
     public PostMatchMenu(PostMatchPlayer target, List<PostMatchPlayer> postMatchPlayerlist, String matchId) {
         this.target = Preconditions.checkNotNull(target, "target");
@@ -45,33 +40,51 @@ public final class PostMatchMenu extends Menu {
 
     public PostMatchMenu(String matchId, UUID uuid) {
         this.matchId = matchId;
-        List<PostMatchPlayer> postMatchPlayerlist = new ArrayList<>();
-
-        MongoCollection<Document> collection = MongoUtils.getCollection(MatchHandler.MONGO_COLLECTION_NAME);
-        Document matchDoc = collection.find(Filters.eq("_id", matchId)).first();
-        if (matchDoc != null) {
-            Document postMatchPlayersDoc = matchDoc.get("postMatchPlayers", Document.class);
-
-            for (String uuidStr : postMatchPlayersDoc.keySet()) {
-                Document playerDoc = postMatchPlayersDoc.get(uuidStr, Document.class);
-                postMatchPlayerlist.add(qLib.PLAIN_GSON.fromJson(playerDoc.toJson(), PostMatchPlayer.class));
-                if (uuidStr.equals(uuid.toString())) {
-                    Collections.swap(postMatchPlayerlist, 0, postMatchPlayerlist.size() - 1);
-                }
-            }
-        }
-
-        this.target = postMatchPlayerlist.get(0);
-        this.postMatchPlayerlist = postMatchPlayerlist;
-
+        this.uuid = uuid;
+        this.target = null;
     }
     @Override
     public String getTitle(Player player) {
-        return "Inventory of " + UUIDUtils.name(target.getPlayerUuid());
+        return target == null ? "Loading Inventories" : "Inventory of " + UUIDUtils.name(target.getPlayerUuid());
+    }
+
+    @Override
+    public int size(Map<Integer, Button> buttons) {
+        return target == null ? 27 : super.size(buttons);
     }
 
     @Override
     public void openMenu(Player player) {
+        if (target == null) {
+            super.openMenu(player);
+            org.bukkit.Bukkit.getScheduler().runTaskAsynchronously(PotPvPSI.getInstance(), () -> {
+                try {
+                    Document doc = MongoUtils.getCollection(MatchHandler.MONGO_COLLECTION_NAME).find(Filters.eq("_id", matchId)).first();
+                    List<String> json = new ArrayList<>();
+                    if (doc != null) {
+                        Document stored = doc.get("postMatchPlayers", Document.class);
+                        if (stored != null) for (String id : stored.keySet()) json.add(stored.get(id, Document.class).toJson());
+                    }
+                    org.bukkit.Bukkit.getScheduler().runTask(PotPvPSI.getInstance(), () -> {
+                        if (!player.isOnline() || Menu.currentlyOpenedMenus.get(player.getName()) != this) return;
+                        net.frozenorb.potpvp.replay.integration.ReplayMenus.safe(player, () -> {
+                            List<PostMatchPlayer> snapshots = new ArrayList<>();
+                            for (String data : json) snapshots.add(qLib.PLAIN_GSON.fromJson(data, PostMatchPlayer.class));
+                            if (snapshots.isEmpty()) { player.sendMessage(ChatColor.RED + "Inventories for this match are not available yet."); return; }
+                            PostMatchPlayer selected = snapshots.stream().filter(p -> p.getPlayerUuid().equals(uuid)).findFirst().orElse(null);
+                            if (selected == null) { player.sendMessage(ChatColor.RED + "This player's inventory is not available for this match."); return; }
+                            new PostMatchMenu(selected, snapshots, matchId).withReturn(returnOwner, returnMenu).openMenu(player);
+                        });
+                    });
+                } catch (Exception ex) {
+                    PotPvPSI.getInstance().getLogger().log(java.util.logging.Level.WARNING, "Cannot load inventories for " + matchId, ex);
+                    org.bukkit.Bukkit.getScheduler().runTask(PotPvPSI.getInstance(), () -> {
+                        if (player.isOnline()) player.sendMessage(ChatColor.RED + "Unable to load match inventories.");
+                    });
+                }
+            });
+            return;
+        }
         if (this.postMatchPlayerlist.size() == 0) {
             player.sendMessage(ChatColor.RED + "Data for " + UUIDUtils.name(this.uuid) + " in " + this.matchId + " not found.");
             return;
@@ -82,6 +95,10 @@ public final class PostMatchMenu extends Menu {
     @Override
     public Map<Integer, Button> getButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
+        if (target == null) {
+            if (returnMenu != null) buttons.put(22, new net.frozenorb.potpvp.util.menu.MenuBackButton(returnMenu));
+            return buttons;
+        }
         int x = 0;
         int y = 0;
 
@@ -151,31 +168,12 @@ public final class PostMatchMenu extends Menu {
         }
         PostMatchPlayer otherPlayer = postMatchPlayerlist.get((index + 1) % postMatchPlayerlist.size());
 
-        buttons.put(getSlot(8, y), new PostMatchSwapTargetButton(otherPlayer, postMatchPlayerlist, matchId));
-        buttons.put(getSlot(position, y), new MatchHistoryMenuButton(target.getPlayerUuid()) {
-            @Override
-            public String getName(Player player) {
-                return  ChatColor.GREEN + "View " + target.getLastUsername() + "'s Profile";
-            }
-            @Override
-            public List<String> getDescription(Player player) {
-                return ImmutableList.of(
-                    "",
-                    ChatColor.YELLOW + " View Match History " + ChatColor.GRAY + "(Left-Click)",
-                    ChatColor.YELLOW + " View Total Stats " + ChatColor.GRAY + "(Shift-Click)"
-                );
-            }
-            @Override
-            public void clicked(Player player, int slot, ClickType clickType) {
-                if (clickType.isShiftClick()){
-                    Button.playNeutral(player);
-                    new StatisticsMenu(target.getPlayerUuid(), matchId).openMenu(player);
-                } else if (clickType.isLeftClick()){
-                    Button.playNeutral(player);
-                    new MatchHistoryMenu(target.getPlayerUuid(), matchId).openMenu(player);
-                }
-            }
-        });
+        buttons.put(getSlot(8, y), new PostMatchSwapTargetButton(otherPlayer, postMatchPlayerlist, matchId, returnOwner, returnMenu));
+        buttons.put(getSlot(position, y), new PostMatchProfileButton(target, this::openMenu));
+
+        if (returnMenu != null && target.getPlayerUuid().equals(returnOwner)) {
+            buttons.put(getSlot(position, y), new net.frozenorb.potpvp.util.menu.MenuBackButton(returnMenu));
+        }
 
         return buttons;
     }

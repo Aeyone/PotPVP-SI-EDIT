@@ -21,6 +21,7 @@ public final class InventoryUtils {
     }
 
     public static void resetInventoryNow(Player player) {
+        if (net.frozenorb.potpvp.replay.ReplayService.isBusy(player.getUniqueId())) return;
         MatchHandler matchHandler = PotPvPSI.getInstance().getMatchHandler();
 
         if (matchHandler.isPlayingOrSpectatingMatch(player)) {

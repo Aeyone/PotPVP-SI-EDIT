@@ -20,7 +20,7 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 public final class PostMatchInvLang {
 
-    static final String LINE = ChatColor.GRAY.toString() + ChatColor.STRIKETHROUGH + "-----------------------------------------------------";
+    public static final String LINE = ChatColor.GRAY.toString() + ChatColor.STRIKETHROUGH + "-----------------------------------------------------";
     static final String INVENTORY_HEADER = ChatColor.GOLD + "Post-Match Inventories " + ChatColor.GRAY + "(click name to view)";
 
     private static final String WINNER = ChatColor.GREEN + "Winner:" + ChatColor.GRAY;
@@ -46,11 +46,15 @@ public final class PostMatchInvLang {
 
     // when viewing a 2 team match as a spectator
     static Object[] genSpectatorInvs(MatchTeam winner, MatchTeam loser, String matchID) {
+        return genSpectatorInvs(winner.getAllMembers(), loser.getAllMembers(), matchID);
+    }
+
+    static Object[] genSpectatorInvs(Set<UUID> winner, Set<UUID> loser, String matchID) {
         return new Object[] {
             WINNER,
-            clickToViewLine(winner.getAllMembers(), matchID),
+            clickToViewLine(winner, matchID),
             LOSER,
-            clickToViewLine(loser.getAllMembers(), matchID),
+            clickToViewLine(loser, matchID),
         };
     }
 
@@ -70,6 +74,10 @@ public final class PostMatchInvLang {
             .flatMap(t -> t.getAllMembers().stream())
             .collect(Collectors.toSet());
 
+        return genGenericMembers(members, matchID);
+    }
+
+    static Object[] genGenericMembers(Set<UUID> members, String matchID) {
         return new Object[] {
             PARTICIPANTS,
             clickToViewLine(members, matchID),
@@ -96,7 +104,7 @@ public final class PostMatchInvLang {
             components.add(COMMA_COMPONENT);
         }
 
-        components.remove(components.size() - 1); // remove trailing comma
+        if (!components.isEmpty()) components.remove(components.size() - 1); // remove trailing comma
         return components.toArray(new TextComponent[components.size()]);
     }
 

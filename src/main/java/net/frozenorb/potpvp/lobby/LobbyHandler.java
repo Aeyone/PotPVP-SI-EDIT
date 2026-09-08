@@ -54,6 +54,7 @@ public final class LobbyHandler {
     }
 
     private void returnToLobbySkipItemSlot(Player player) {
+        if (net.frozenorb.potpvp.replay.ReplayService.isBusy(player.getUniqueId())) return;
         player.teleport(getLobbyLocation());
 
         FrozenNametagHandler.reloadPlayer(player);
@@ -79,6 +80,7 @@ public final class LobbyHandler {
     }
 
     public boolean isInLobby(Player player) {
+        if (net.frozenorb.potpvp.replay.ReplayService.isBusy(player.getUniqueId())) return false;
         if (GameQueue.INSTANCE.getCurrentGame(player) != null && GameQueue.INSTANCE.getCurrentGame(player).getPlayers().contains(player)) {
             return false;
         }

@@ -2,6 +2,7 @@ package net.frozenorb.potpvp.lobby.menu.matchhistory.button;
 
 import net.frozenorb.potpvp.kittype.KitType;
 import net.frozenorb.potpvp.postmatchinv.menu.PostMatchMenu;
+import net.frozenorb.potpvp.replay.storage.ReplayLibrary;
 import net.frozenorb.qlib.menu.Button;
 import com.google.common.collect.Lists;
 import net.frozenorb.qlib.util.UUIDUtils;
@@ -26,8 +27,13 @@ public class MatchHistoryButton extends Button {
     private List<String> winningPlayerUuids = new ArrayList<>();
     private List<String> losingPlayerUuids = new ArrayList<>();
     private Map<String, String> nameCache;
+    private ReplayLibrary.Saved entry;
+    private java.util.function.Consumer<Player> returnList;
 
-    public MatchHistoryButton(Document doc, UUID target, Map<String, String> nameCache) {
+    public MatchHistoryButton withReturn(java.util.function.Consumer<Player> returnList) { this.returnList = returnList; return this; }
+
+
+    public MatchHistoryButton(Document doc, UUID target, Map<String, String> nameCache, ReplayLibrary.Saved entry) {
         this.target = target;
         this.nameCache = nameCache;
         this.id = doc.getString("_id");
@@ -38,6 +44,10 @@ public class MatchHistoryButton extends Button {
         this.endedAt = doc.getDate("endedAt");
         addPlayerUuids(doc.getList("winningPlayers", String.class), this.winningPlayerUuids);
         addPlayerUuids(doc.getList("losingPlayers", String.class), this.losingPlayerUuids);
+        this.entry = entry;
+    }
+    public MatchHistoryButton(Document doc, UUID target, Map<String, String> nameCache) {
+        this(doc, target, nameCache, null);
     }
 
     private void addPlayerUuids(List<String> playerUuids, List<String> target) {
@@ -69,6 +79,7 @@ public class MatchHistoryButton extends Button {
 
     @Override
     public String getName(Player player) {
+        if (entry != null) return ChatColor.GREEN.toString() + ChatColor.BOLD + entry.name;
         if (kitType == null) {
             return ChatColor.RED.toString() + ChatColor.BOLD + "Unknown KitType";
         }
@@ -88,7 +99,7 @@ public class MatchHistoryButton extends Button {
         description.add(ChatColor.LIGHT_PURPLE + "Started at: " + ChatColor.WHITE + formatDate(startedAt));
         description.add(ChatColor.LIGHT_PURPLE + "Ended at: " + ChatColor.WHITE + formatDate(endedAt));
         description.add("");
-        description.add(ChatColor.YELLOW + "Click here to view Inventories.");
+        description.add(ChatColor.YELLOW + "Click to view this match record.");
         description.add(ChatColor.GRAY.toString() + ChatColor.STRIKETHROUGH + "--------------------------------");
 
         return description;
@@ -96,18 +107,32 @@ public class MatchHistoryButton extends Button {
 
     @Override
     public Material getMaterial(Player player) {
+        if (entry != null) {
+            Material material = Material.getMaterial(entry.icon);
+            return material == null ? Material.BOOK : material;
+        }
         return kitType == null ? Material.REDSTONE_BLOCK : kitType.getIcon().getItemType();
     }
 
     @Override
     public byte getDamageValue(Player player) {
+        if (entry != null) {
+            return (byte)entry.data;
+        }
         return kitType == null ? 0 : kitType.getIcon().getData();
+    }
+
+    @Override public org.bukkit.inventory.ItemStack getButtonItem(Player player) {
+        org.bukkit.inventory.ItemStack icon = super.getButtonItem(player);
+        if (entry != null) icon.setDurability((short) entry.data); // Potion data does not fit in a byte.
+        return icon;
     }
 
     @Override
     public void clicked(Player player, int slot, ClickType clickType) {
         Button.playNeutral(player);
-        new PostMatchMenu(this.id, this.target).openMenu(player);
+        net.frozenorb.potpvp.replay.integration.ReplayMenus.safe(player, () ->
+            net.frozenorb.potpvp.PotPvPSI.getInstance().getReplayService().menus().match(player, id, target, kitType, returnList));
     }
 
 }

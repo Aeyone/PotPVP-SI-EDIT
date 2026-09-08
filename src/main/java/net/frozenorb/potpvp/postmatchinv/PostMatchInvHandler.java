@@ -29,6 +29,7 @@ public final class PostMatchInvHandler {
     // uuid -> their "view" of their last match
     // this varies per player, so we must store them all individually
     private final Map<UUID, Map<UUID, PostMatchPlayer>> playerData = new ConcurrentHashMap<>();
+    private final Map<UUID, String> playerMatchIds = new ConcurrentHashMap<>();
     private String matchId;
 
     public PostMatchInvHandler() {
@@ -47,11 +48,13 @@ public final class PostMatchInvHandler {
         for (MatchTeam team : match.getTeams()) {
             for (UUID member : team.getAliveMembers()) {
                 playerData.put(member, matchPlayers);
+                playerMatchIds.put(member, match.get_id());
             }
         }
 
         for (UUID spectator : match.getSpectators()) {
             playerData.put(spectator, matchPlayers);
+            playerMatchIds.put(spectator, match.get_id());
         }
     }
 
@@ -64,7 +67,7 @@ public final class PostMatchInvHandler {
         // don't count actual players and players in silent mode.
         spectatorUuids.removeIf(uuid -> {
             Player player = Bukkit.getPlayer(uuid);
-            return player.hasMetadata("ModMode") || match.getPreviousTeam(uuid) != null;
+            return player == null || player.hasMetadata("ModMode") || match.getPreviousTeam(uuid) != null;
         });
 
         if (!spectatorUuids.isEmpty()) {
@@ -106,26 +109,45 @@ public final class PostMatchInvHandler {
             if (player == null) {
                 return;
             }
-
-            player.sendMessage(PostMatchInvLang.LINE);
-            player.sendMessage(PotPvPSI.getInstance().getDominantColor() + "Post-Match Inventories " + ChatColor.GRAY + "(click name to view)");
-
-            for (Object line : lines) {
-                if (line instanceof TextComponent[]) {
-                    player.spigot().sendMessage((TextComponent[]) line);
-                } else if (line instanceof TextComponent) {
-                    player.spigot().sendMessage((TextComponent) line);
-                } else if (line instanceof String) {
-                    player.sendMessage((String) line);
-                }
-            }
-
-            if (spectatorLine != null) {
-                player.spigot().sendMessage(spectatorLine);
-            }
-
-            player.sendMessage(PostMatchInvLang.LINE);
+            sendPostMatch(player, lines, spectatorLine, match.get_id(), match.getKitType());
         });
+    }
+
+    /** Replay uses the same inventory links, templates, colors and sender as a normal match spectator. */
+    public void messageReplay(Player viewer, net.frozenorb.potpvp.replay.model.ReplayMetadata metadata, List<PostMatchPlayer> snapshots) {
+        Map<UUID, PostMatchPlayer> inventories = new HashMap<>();
+        for (PostMatchPlayer snapshot : snapshots) inventories.put(snapshot.getPlayerUuid(), snapshot);
+        playerData.put(viewer.getUniqueId(), inventories);
+        playerMatchIds.put(viewer.getUniqueId(), metadata.matchId);
+
+        java.util.Set<UUID> winners = new java.util.LinkedHashSet<>();
+        java.util.Set<UUID> losers = new java.util.LinkedHashSet<>();
+        java.util.Set<UUID> members = new java.util.LinkedHashSet<>();
+        java.util.Set<Integer> teams = new java.util.HashSet<>();
+        for (net.frozenorb.potpvp.replay.model.ReplayParticipant participant : metadata.participants) {
+            members.add(participant.uuid); teams.add(participant.team);
+            (participant.team == metadata.winnerTeam ? winners : losers).add(participant.uuid);
+        }
+        Object[] lines;
+        if (teams.size() != 2 || winners.isEmpty()) lines = PostMatchInvLang.genGenericMembers(members, metadata.matchId);
+        else if (winners.size() == 1 && losers.size() == 1)
+            lines = PostMatchInvLang.gen1v1PlayerInvs(winners.iterator().next(), losers.iterator().next(), metadata.matchId);
+        else lines = PostMatchInvLang.genSpectatorInvs(winners, losers, metadata.matchId);
+        sendPostMatch(viewer, lines, null, metadata.matchId, net.frozenorb.potpvp.kittype.KitType.byId(metadata.kitId));
+    }
+
+    private void sendPostMatch(Player player, Object[] lines, BaseComponent[] spectatorLine, String id, net.frozenorb.potpvp.kittype.KitType kit) {
+        player.sendMessage(PostMatchInvLang.LINE);
+        player.sendMessage(PotPvPSI.getInstance().getDominantColor() + "Post-Match Inventories " + ChatColor.GRAY + "(click name to view)");
+        for (Object line : lines) {
+            if (line instanceof TextComponent[]) player.spigot().sendMessage((TextComponent[]) line);
+            else if (line instanceof TextComponent) player.spigot().sendMessage((TextComponent) line);
+            else if (line instanceof String) player.sendMessage((String) line);
+        }
+        if (spectatorLine != null) player.spigot().sendMessage(spectatorLine);
+        if (PotPvPSI.getInstance().getReplayService() != null)
+            PotPvPSI.getInstance().getReplayService().menus().replayLine(player, id, kit);
+        player.sendMessage(PostMatchInvLang.LINE);
     }
 
     private void createInvMessages(Match match, Map<UUID, Object[]> invMessages) {
@@ -189,6 +211,10 @@ public final class PostMatchInvHandler {
 
     public void removePostMatchData(UUID forWhom) {
         playerData.remove(forWhom);
+        playerMatchIds.remove(forWhom);
+    }
+    public Map<UUID, PostMatchPlayer> getPostMatchData(UUID viewer, String id) {
+        return id.equals(playerMatchIds.get(viewer)) ? getPostMatchData(viewer) : ImmutableMap.of();
     }
 
 }

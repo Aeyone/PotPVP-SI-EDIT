@@ -19,21 +19,9 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 
-final class MatchParticipantLayoutProvider implements BiConsumer<Player, TabLayout> {
+import static net.frozenorb.potpvp.PotPvPLang.getAccuracyColor;
 
-    public static ChatColor getColor(int accuracy) {
-        if (accuracy < 60) {
-            return ChatColor.DARK_RED;
-        } else if (accuracy < 80) {
-            return ChatColor.RED;
-        } else if (accuracy < 90) {
-            return ChatColor.YELLOW;
-        } else if (accuracy < 100){
-            return ChatColor.GREEN;
-        } else {
-            return ChatColor.GOLD;
-        }
-    }
+final class MatchParticipantLayoutProvider implements BiConsumer<Player, TabLayout> {
 
     @Override
     public void accept(Player player, TabLayout tabLayout) {
@@ -58,7 +46,7 @@ final class MatchParticipantLayoutProvider implements BiConsumer<Player, TabLayo
                 } else {
                     int accuracy = match.getAccuracy(ourTeam.getFirstMember());
                     if (accuracy != -1 && settingHandler.getSetting(player, Setting.SHOW_POTION_ACC)) {
-                        tabLayout.set(0, y, ChatColor.GRAY + "Accuracy: " + getColor(accuracy) + accuracy + "%");
+                        tabLayout.set(0, y, ChatColor.GRAY + "Accuracy: " + getAccuracyColor(accuracy) + accuracy + "%");
                         y += 2;
                     }
                     tabLayout.set(0, y, ChatColor.GREEN + ChatColor.BOLD.toString() + "You");
@@ -76,7 +64,7 @@ final class MatchParticipantLayoutProvider implements BiConsumer<Player, TabLayo
                 } else {
                     int accuracy = match.getAccuracy(otherTeam.getFirstMember());
                     if (accuracy != -1 && settingHandler.getSetting(player, Setting.SHOW_POTION_ACC)) {
-                        tabLayout.set(2, y, ChatColor.GRAY + "Accuracy: " + getColor(accuracy) + accuracy + "%");
+                        tabLayout.set(2, y, ChatColor.GRAY + "Accuracy: " + getAccuracyColor(accuracy) + accuracy + "%");
                         y += 2;
                     }
                     tabLayout.set(2, y, ChatColor.RED + ChatColor.BOLD.toString() + "Opponent");

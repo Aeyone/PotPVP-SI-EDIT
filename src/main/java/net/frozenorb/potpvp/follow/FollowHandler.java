@@ -35,6 +35,16 @@ public final class FollowHandler {
     }
 
     public void startFollowing(Player player, Player target) {
+        net.frozenorb.potpvp.replay.ReplayService replay = PotPvPSI.getInstance().getReplayService();
+        if (replay != null && replay.busy(target.getUniqueId())) {
+            net.frozenorb.potpvp.replay.playback.ReplaySession session = replay.playback().session(target);
+            if (session == null) { player.sendMessage(ChatColor.YELLOW + "That player is loading a replay. Please try again shortly."); return; }
+            try { player.closeInventory(); replay.join(player, session); }
+            catch (RuntimeException ex) { player.sendMessage(ChatColor.RED + "Could not join the replay: " + ex.getMessage()); return; }
+            followingData.put(player.getUniqueId(), target.getUniqueId());
+            player.sendMessage(ChatColor.BLUE + "Now following " + ChatColor.YELLOW + target.getName() + ChatColor.BLUE + " in a shared replay. Exit with /unfollow or your hotbar.");
+            return;
+        }
         followingData.put(player.getUniqueId(), target.getUniqueId());
         player.sendMessage(ChatColor.BLUE + "Now following " + ChatColor.YELLOW + target.getName() + ChatColor.BLUE + ", exit with /unfollow.");
 
@@ -53,6 +63,7 @@ public final class FollowHandler {
     }
 
     public void stopFollowing(Player player) {
+        if (player == null) return;
         UUID prevTarget = followingData.remove(player.getUniqueId());
 
         if (prevTarget != null) {
@@ -65,9 +76,10 @@ public final class FollowHandler {
 
     public Set<UUID> getFollowers(Player player) {
         Set<UUID> followers = new HashSet<>();
+        if (player == null) return followers;
 
         followingData.forEach((follower, followed) -> {
-            if (followed == player.getUniqueId()) {
+            if (followed.equals(player.getUniqueId())) {
                 followers.add(follower);
             }
         });

@@ -20,6 +20,8 @@ final class PostMatchSwapTargetButton extends Button {
     private final PostMatchPlayer newTarget;
     private List<PostMatchPlayer> postMatchPlayerlist = new ArrayList<>();
     private String matchId;
+    private java.util.UUID returnOwner;
+    private java.util.function.Consumer<Player> returnMenu;
 
     PostMatchSwapTargetButton(PostMatchPlayer newTarget, List<PostMatchPlayer> postMatchPlayerlist, String matchId) {
         this.newTarget = Preconditions.checkNotNull(newTarget, "newTarget");
@@ -30,6 +32,9 @@ final class PostMatchSwapTargetButton extends Button {
     @Override
     public String getName(Player player) {
         return ChatColor.GREEN + "View " + UUIDUtils.name(newTarget.getPlayerUuid()) + "'s inventory";
+    }
+    PostMatchSwapTargetButton(PostMatchPlayer newTarget, List<PostMatchPlayer> players, String matchId, java.util.UUID owner, java.util.function.Consumer<Player> back) {
+        this(newTarget, players, matchId); returnOwner = owner; returnMenu = back;
     }
 
     @Override
@@ -48,7 +53,7 @@ final class PostMatchSwapTargetButton extends Button {
     @Override
     public void clicked(Player player, int i, ClickType clickType) {
         Button.playNeutral(player);
-        new PostMatchMenu(newTarget, postMatchPlayerlist, matchId).openMenu(player);
+        new PostMatchMenu(newTarget, postMatchPlayerlist, matchId).withReturn(returnOwner, returnMenu).openMenu(player);
     }
 
 }

@@ -25,30 +25,26 @@ public final class StatisticsMenu extends Menu {
 
     private static final Button BLACK_PANE = Button.fromItem(ItemBuilder.of(Material.STAINED_GLASS_PANE).data(DyeColor.BLACK.getData()).name(" ").build());
     private UUID target;
-    private String matchId = null;
     private String targetName;
+    private java.util.function.Consumer<Player> returnMenu;
+
+    public StatisticsMenu withReturn(java.util.function.Consumer<Player> menu) {
+        returnMenu = menu;
+        return this;
+    }
 
     public StatisticsMenu(UUID target) {
-        this(target, null, null, true);
+        this(target, null, true);
     }
 
-    public StatisticsMenu(UUID target, String matchId) {
-        this(target, matchId, null, true);
-    }
-
-    private StatisticsMenu(UUID target, String matchId, String targetName, boolean loadIfMissing) {
-        this.matchId = matchId;
+    private StatisticsMenu(UUID target, String targetName, boolean loadIfMissing) {
         this.targetName = targetName;
         setAutoUpdate(true);
         this.StatisticsMenuInit(target, loadIfMissing);
     }
 
     public static StatisticsMenu forLoadedStatistics(UUID target, String targetName) {
-        return new StatisticsMenu(target, null, targetName, false);
-    }
-
-    public void StatisticsMenuInit(UUID target) {
-        this.StatisticsMenuInit(target, true);
+        return new StatisticsMenu(target, targetName, false);
     }
 
     private void StatisticsMenuInit(UUID target, boolean loadIfMissing) {
@@ -69,12 +65,10 @@ public final class StatisticsMenu extends Menu {
         Map<Integer, Button> buttons = new HashMap<>();
 
         buttons.put(getSlot(1, 1), new PlayerButton(target));
-        if (matchId == null) {
-            buttons.put(getSlot(1, 3), new MatchHistoryMenuButton(target));
+        if (returnMenu != null) {
+            buttons.put(getSlot(1, 3), new MenuBackButton(returnMenu));
         } else {
-            buttons.put(getSlot(1, 3), new MenuBackButton(p -> {
-                new PostMatchMenu(matchId, target).openMenu(p);
-            }));
+            buttons.put(getSlot(1, 3), new MatchHistoryMenuButton(target));
         }
 
         int y = 1;

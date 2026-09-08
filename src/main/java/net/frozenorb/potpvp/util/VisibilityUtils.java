@@ -51,6 +51,10 @@ public final class VisibilityUtils {
     }
 
     private static boolean shouldSeePlayer(Player viewer, Player target) {
+        if (viewer.equals(target)) return true;
+        if (net.frozenorb.potpvp.replay.ReplayService.isBusy(viewer.getUniqueId())
+                || net.frozenorb.potpvp.replay.ReplayService.isBusy(target.getUniqueId()))
+            return PotPvPSI.getInstance().getReplayService().playback().sameSession(viewer, target);
         SettingHandler settingHandler = PotPvPSI.getInstance().getSettingHandler();
         FollowHandler followHandler = PotPvPSI.getInstance().getFollowHandler();
         PartyHandler partyHandler = PotPvPSI.getInstance().getPartyHandler();

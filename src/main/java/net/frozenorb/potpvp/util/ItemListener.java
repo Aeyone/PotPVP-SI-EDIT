@@ -38,6 +38,7 @@ public abstract class ItemListener implements Listener {
 
     @EventHandler
     public void onPlayerInteract(PlayerInteractEvent event) {
+        if (net.frozenorb.potpvp.replay.ReplayService.isBusy(event.getPlayer().getUniqueId())) return;
         if (!event.hasItem() || !event.getAction().name().contains("RIGHT_")) {
             return;
         }
@@ -55,6 +56,7 @@ public abstract class ItemListener implements Listener {
 
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
+        if (net.frozenorb.potpvp.replay.ReplayService.isBusy(event.getWhoClicked().getUniqueId())) return;
         Player player = (Player) event.getWhoClicked();
         ItemStack item = event.getCurrentItem();
         if ((preProcessPredicate != null && !preProcessPredicate.test(player)) || item == null) {

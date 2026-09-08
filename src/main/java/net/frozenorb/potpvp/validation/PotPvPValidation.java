@@ -124,6 +124,7 @@ public final class PotPvPValidation {
     }
 
     public static boolean canSendDuel(Party sender, Party target, Player initiator) {
+        if (hasReplayViewers(sender) || hasReplayViewers(target)) return false;
         if (sender == target) {
             initiator.sendMessage(CANNOT_DUEL_OWN_PARTY);
             return false;
@@ -153,6 +154,7 @@ public final class PotPvPValidation {
     }
 
     public static boolean canAcceptDuel(Party target, Party sender, Player initiator) {
+        if (hasReplayViewers(sender) || hasReplayViewers(target)) return false;
         if (!isInLobby(initiator)) {
             initiator.sendMessage(CANNOT_DO_THIS_WHILE_NOT_IN_LOBBY);
             return false;
@@ -287,6 +289,7 @@ public final class PotPvPValidation {
     }
 
     public static boolean canJoinQueue(Party party) {
+        if (hasReplayViewers(party)) return false;
         if (isInQueue(party)) {
             // we shouldn't really message the whole party
             // here, but players should never really be able to click
@@ -309,6 +312,7 @@ public final class PotPvPValidation {
     }
 
     public static boolean canStartTeamSplit(Party party, Player initiator) {
+        if (hasReplayViewers(party)) return false;
         if (isInQueue(party)) {
             initiator.sendMessage(CANNOT_DO_THIS_WHILE_QUEUED);
             return false;
@@ -333,6 +337,7 @@ public final class PotPvPValidation {
     }
 
     public static boolean canStartFfa(Party party, Player initiator) {
+        if (hasReplayViewers(party)) return false;
         if (isInQueue(party)) {
             initiator.sendMessage(CANNOT_DO_THIS_WHILE_QUEUED);
             return false;
@@ -354,6 +359,14 @@ public final class PotPvPValidation {
         }
 
         return true;
+    }
+
+    private static boolean hasReplayViewers(Party party) {
+        if (party.getMembers().stream().anyMatch(net.frozenorb.potpvp.replay.ReplayService::isBusy)) {
+            party.message(ChatColor.YELLOW + "All party members must leave their replay before starting a match or queue.");
+            return true;
+        }
+        return false;
     }
 
     private static boolean getSetting(Player player, Setting setting) {

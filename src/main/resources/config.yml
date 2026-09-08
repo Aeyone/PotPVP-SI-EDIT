@@ -5,3 +5,7 @@ Mongo:
 Redis:
   Host: localhost
   Port: 6379
+
+replay:
+  enabled: true
+  storage: replays

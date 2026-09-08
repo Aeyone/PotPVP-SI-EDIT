@@ -78,6 +78,8 @@ public final class MatchDeathMessageListener implements Listener {
     public static void playDeathLightning(Match match, Location location) {
         SettingHandler settingHandler = PotPvPSI.getInstance().getSettingHandler();
         PacketContainer lightningPacket = createLightningPacket(location);
+        if (PotPvPSI.getInstance().getReplayService() != null)
+            PotPvPSI.getInstance().getReplayService().recordings().lightning(match, location);
 
         float thunderSoundPitch = 0.8F + qLib.RANDOM.nextFloat() * 0.2F;
         float explodeSoundPitch = 0.5F + qLib.RANDOM.nextFloat() * 0.2F;

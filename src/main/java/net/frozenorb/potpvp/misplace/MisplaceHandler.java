@@ -120,6 +120,17 @@ public final class MisplaceHandler implements Listener {
     private void handleMovePacket(PacketEvent event) {
         final Player receiver = event.getPlayer();
         int entityId = event.getPacket().getIntegers().read(0);
+
+        if (plugin.getReplayService() != null
+                && plugin.getReplayService().playback().isolated(receiver)) {
+
+            if (plugin.getReplayService().playback().peerEntity(receiver, entityId)) {
+                return;
+            }
+
+            event.setCancelled(true);
+            return;
+        }
         Entity movingEntity = findEntity(receiver, entityId);
 
         if (!(movingEntity instanceof Player) || movingEntity.getEntityId() == receiver.getEntityId()) {
@@ -171,6 +182,9 @@ public final class MisplaceHandler implements Listener {
         long delayMs = (long) (currentDelay * 50.0D);
 
         packetScheduler.schedule(() -> {
+            if (plugin.getReplayService() != null && plugin.getReplayService().playback().isolated(receiver)) {
+                return;
+            }
             if (!receiver.isOnline()) {
                 return;
             }

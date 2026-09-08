@@ -202,6 +202,13 @@ public final class Arena {
         }
     }
 
+    /** Read-only access to the existing build-match reset baseline; callers must stay on the server thread. */
+    public ChunkSnapshot getResetSnapshot(int chunkX, int chunkZ) {
+        synchronized (chunkSnapshots) {
+            return chunkSnapshots.get(LongHash.toLong(chunkX, chunkZ));
+        }
+    }
+
     public void restore() {
         synchronized (chunkSnapshots) {
             World world = bounds.getWorld();

@@ -1,0 +1,28 @@
+package net.frozenorb.potpvp.replay.event;
+
+/** These IDs belong to the replay format, never Minecraft packet IDs. Do not renumber. */
+public enum ReplayEventType {
+    PLAYER_SPAWN(1,Schema.ENTITY), PLAYER_DESPAWN(2,Schema.NONE),
+    PLAYER_MOVE(3,Schema.POSITION), PLAYER_TELEPORT(4,Schema.POSITION), PLAYER_LOOK(5,Schema.POSITION),
+    PLAYER_HEAD_ROTATION(6,Schema.NUMBER), PLAYER_ANIMATION(7,Schema.NUMBER),
+    PLAYER_VELOCITY(8,Schema.VELOCITY), PLAYER_HURT(9,Schema.NONE), PLAYER_DEATH(10,Schema.NONE),
+    PLAYER_EQUIPMENT(11,Schema.EQUIPMENT), PLAYER_HELD_ITEM(12,Schema.INVENTORY),
+    PLAYER_HEALTH(13,Schema.VITALS), PLAYER_POTION_ADD(14,Schema.EFFECT), PLAYER_POTION_REMOVE(15,Schema.NUMBER),
+    ENTITY_SPAWN(20,Schema.ENTITY), ENTITY_MOVE(21,Schema.POSITION), ENTITY_TELEPORT(22,Schema.POSITION),
+    ENTITY_DESTROY(23,Schema.NONE), ENTITY_METADATA(24,Schema.BLOB), ENTITY_VELOCITY(25,Schema.VELOCITY),
+    ITEM_SPAWN(30,Schema.ENTITY), ITEM_PICKUP(31,Schema.NUMBER),
+    PROJECTILE_SPAWN(40,Schema.ENTITY), PROJECTILE_MOVE(41,Schema.POSITION),
+    PROJECTILE_DESTROY(42,Schema.NONE), PROJECTILE_IMPACT(43,Schema.POSITION),
+    BLOCK_CHANGE(50,Schema.BLOCK), BLOCK_BREAK_PROGRESS(51,Schema.BREAK),
+    SOUND(60,Schema.SOUND), WORLD_EFFECT(61,Schema.WORLD_EFFECT), PARTICLE(62,Schema.PARTICLE), LIGHTNING(63,Schema.POSITION),
+    PLAYER_INVENTORY(70,Schema.INVENTORY),
+    MATCH_CHAT(80,Schema.BLOB), MATCH_TAB(81,Schema.BLOB), MATCH_RESULT(82,Schema.BLOB);
+    public enum Schema { NONE,ENTITY,POSITION,NUMBER,VELOCITY,EQUIPMENT,INVENTORY,VITALS,EFFECT,BLOB,BLOCK,BREAK,SOUND,WORLD_EFFECT,PARTICLE }
+    public final int id;
+    public final Schema schema;
+    ReplayEventType(int id,Schema schema) { this.id=id; this.schema=schema; }
+    public boolean transientEffect() {
+        return this==PLAYER_ANIMATION || this==PLAYER_HURT || this==SOUND || this==WORLD_EFFECT
+            || this==PARTICLE || this==LIGHTNING || this==ITEM_PICKUP || this==PROJECTILE_IMPACT;
+    }
+}

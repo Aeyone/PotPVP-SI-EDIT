@@ -127,6 +127,8 @@ public final class PotPvPSI extends JavaPlugin {
     @Getter private BotPendingManager botPendingManager;
     @Getter private BotConfig botConfig;
     @Getter private MisplaceHandler misplaceHandler;
+    @Getter private net.frozenorb.potpvp.replay.ReplayService replayService;
+    private net.frozenorb.potpvp.replay.protocol.nms.v1_7_R4.CameraFlightBridge cameraFlight;
 
     @Getter private ChatColor dominantColor = ChatColor.RED;
     private static String CHANNEL = "bot-chat";
@@ -216,6 +218,15 @@ public final class PotPvPSI extends JavaPlugin {
 
         getServer().getMessenger().registerOutgoingPluginChannel(this, "BungeeCord"); // Register a channel to send messages to Bungee
 
+        cameraFlight = new net.frozenorb.potpvp.replay.protocol.nms.v1_7_R4.CameraFlightBridge(this);
+        if (getConfig().getBoolean("replay.enabled", true)) {
+            try {
+                replayService = new net.frozenorb.potpvp.replay.ReplayService(this);
+            } catch (Exception ex) {
+                getLogger().log(java.util.logging.Level.SEVERE, "Replay could not be enabled; Practice remains available", ex);
+            }
+        }
+
         FrozenCommandHandler.registerAll(this);
         FrozenCommandHandler.registerParameterType(KitType.class, new KitTypeParameterType());
         FrozenTabHandler.setLayoutProvider(new PotPvPLayoutProvider());
@@ -241,6 +252,10 @@ public final class PotPvPSI extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (replayService != null) {
+            replayService.close();
+        }
+        if (cameraFlight != null) cameraFlight.close();
         if (misplaceHandler != null) {
             misplaceHandler.shutdown();
         }

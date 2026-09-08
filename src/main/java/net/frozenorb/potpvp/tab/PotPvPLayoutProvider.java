@@ -29,6 +29,13 @@ public final class PotPvPLayoutProvider implements LayoutProvider {
         Match match = PotPvPSI.getInstance().getMatchHandler().getMatchPlayingOrSpectating(player);
         TabLayout tabLayout = TabLayout.create((Player)player);
         this.headerLayoutProvider.accept(player, tabLayout);
+        if (PotPvPSI.getInstance().getReplayService() != null) {
+            net.frozenorb.potpvp.replay.playback.ReplaySession replay = PotPvPSI.getInstance().getReplayService().playback().session(player);
+            if (replay != null) {
+                replay.tabLines().forEach((slot, text) -> tabLayout.set(slot / 20, slot % 20, text));
+                return tabLayout;
+            }
+        }
         if (match != null) {
             if (match.isSpectator(player.getUniqueId())) {
                 this.matchSpectatorLayoutProvider.accept(player, tabLayout);

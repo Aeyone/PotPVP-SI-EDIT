@@ -4,3 +4,7 @@ author: A_Eyone
 main: net.frozenorb.potpvp.PotPvPSI
 depend: [ qLib, ProtocolLib ]
 softdepend: [ Basic, AntiCheat ]
+permissions:
+  potpvp.replay.staff:
+    description: View recordings of other players and query their replay history
+    default: op

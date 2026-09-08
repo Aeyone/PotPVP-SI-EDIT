@@ -313,6 +313,8 @@ public final class Match {
                 }
 
                 messageAll(ChatColor.YELLOW.toString() + countdownTimeRemaining + "...");
+                if (PotPvPSI.getInstance().getReplayService() != null)
+                    PotPvPSI.getInstance().getReplayService().recordings().message(Match.this, ChatColor.YELLOW.toString() + countdownTimeRemaining + "...");
                 countdownTimeRemaining--;
             }
 
@@ -338,6 +340,8 @@ public final class Match {
         startedAt = new Date();
         
         messageAll(ChatColor.GREEN + "Match started.");
+        if (PotPvPSI.getInstance().getReplayService() != null)
+            PotPvPSI.getInstance().getReplayService().recordings().message(this, ChatColor.GREEN + "Match started.");
         Bukkit.getPluginManager().callEvent(new MatchStartEvent(this));
     }
 
@@ -450,6 +454,8 @@ public final class Match {
             return;
         }
 
+        if (PotPvPSI.getInstance().getReplayService() != null)
+            PotPvPSI.getInstance().getReplayService().finishRecording(this);
         state = MatchState.TERMINATED;
 
         // we have to make a few edits to the document so we use Gson (which has
@@ -564,6 +570,20 @@ public final class Match {
         int roundsRemaining = SUMO_ROUNDS_TO_WIN - wins;
         String winnerName = UUIDUtils.name(winningTeam.getFirstAliveMember());
 
+        String roundMessage = ChatColor.WHITE + winnerName +
+                ChatColor.YELLOW + " has " +
+                ChatColor.GREEN + "won" +
+                ChatColor.YELLOW + " the round, they need " +
+                ChatColor.LIGHT_PURPLE + roundsRemaining +
+                ChatColor.YELLOW + " more to win.";
+
+        if (PotPvPSI.getInstance().getReplayService() != null) {
+            PotPvPSI.getInstance().getReplayService().recordings().message(
+                    this,
+                    roundMessage
+            );
+        }
+
         for (MatchTeam team : teams) {
             for (UUID playerUuid : team.getAllMembers()) {
                 if (!isControllingPlayer(playerUuid)) {
@@ -577,7 +597,7 @@ public final class Match {
 
                 if (team == winningTeam) {
                     player.sendMessage(
-                        ChatColor.YELLOW + "You have "+
+                        ChatColor.YELLOW + "You have " +
                         ChatColor.GREEN + "won" +
                         ChatColor.YELLOW + " the round, you need " +
                         ChatColor.LIGHT_PURPLE + roundsRemaining +
@@ -585,12 +605,7 @@ public final class Match {
                     );
                 } else {
                     player.sendMessage(
-                        ChatColor.WHITE + winnerName +
-                        ChatColor.YELLOW + " has " +
-                        ChatColor.GREEN + "won" +
-                        ChatColor.YELLOW + " the round, they need " +
-                        ChatColor.LIGHT_PURPLE + roundsRemaining +
-                        ChatColor.YELLOW + " more to win."
+                        roundMessage
                     );
                 }
             }
@@ -604,12 +619,7 @@ public final class Match {
             Player spectator = Bukkit.getPlayer(spectatorUuid);
             if (spectator != null) {
                 spectator.sendMessage(
-                    ChatColor.WHITE + winnerName +
-                    ChatColor.YELLOW + " has " +
-                    ChatColor.GREEN + "won" +
-                    ChatColor.YELLOW + " the round, they need " +
-                    ChatColor.LIGHT_PURPLE + roundsRemaining +
-                    ChatColor.YELLOW + " more to win."
+                        roundMessage
                 );
             }
         }
@@ -803,6 +813,10 @@ public final class Match {
     // fromMatch indicates if they were a player immediately before spectating.
     // we use this for things like teleporting and messages
     public void addSpectator(Player player, Player target, boolean fromMatch) {
+        if (net.frozenorb.potpvp.replay.ReplayService.isBusy(player.getUniqueId())) {
+            player.sendMessage(ChatColor.RED + "Please leave your replay before spectating a match.");
+            return;
+        }
         if (!fromMatch && state == MatchState.ENDING) {
             player.sendMessage(ChatColor.RED + "This match is no longer available for spectating.");
             return;
@@ -903,6 +917,9 @@ public final class Match {
     }
 
     private void markDead(Player player, boolean checkForEnd) {
+        if (PotPvPSI.getInstance().getReplayService() != null) {
+            PotPvPSI.getInstance().getReplayService().recordings().death(this, player);
+        }
         MatchTeam team = getTeam(player.getUniqueId());
         
         if (team == null) {

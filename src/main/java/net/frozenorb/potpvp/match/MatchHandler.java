@@ -94,6 +94,10 @@ public final class MatchHandler {
             for (UUID member : team.getAllMembers()) {
                 Player memberPlayer = Bukkit.getPlayer(member);
 
+                if (net.frozenorb.potpvp.replay.ReplayService.isBusy(member)) {
+                    throw new IllegalArgumentException("Player must leave replay before joining a match");
+                }
+
                 if (!anyOps && memberPlayer.isOp()) {
                     anyOps = true;
                 }

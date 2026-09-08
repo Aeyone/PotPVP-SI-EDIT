@@ -23,19 +23,11 @@ public final class CheckPostMatchInvCommand {
 
     @Command(names = { "checkPostMatchInv", "_" }, permission = "")
     public static void checkPostMatchInv(Player sender, @Param(name = "id") String id, @Param(name = "target") UUID target) {
-        List<PostMatchPlayer> postMatchPlayerlist = new ArrayList<>();
         PostMatchInvHandler postMatchInvHandler = PotPvPSI.getInstance().getPostMatchInvHandler();
-        Map<UUID, PostMatchPlayer> players = postMatchInvHandler.getPostMatchData(sender.getUniqueId());
-
-        for (PostMatchPlayer postMatchPlayer : players.values()) {
-            postMatchPlayerlist.add(postMatchPlayer);
-            if (postMatchPlayer.getPlayerUuid().toString().equals(target.toString())) {
-                Collections.swap(postMatchPlayerlist, 0, postMatchPlayerlist.size() - 1);
-            }
-        }
-
-        if (postMatchPlayerlist.size() > 0) {
-            new PostMatchMenu(postMatchPlayerlist.get(0), postMatchPlayerlist, id).openMenu(sender);
+        Map<UUID, PostMatchPlayer> players = postMatchInvHandler.getPostMatchData(sender.getUniqueId(), id);
+        PostMatchPlayer selected = players.get(target);
+        if (selected != null) {
+            new PostMatchMenu(selected, new ArrayList<>(players.values()), id).openMenu(sender);
         } else {
             new PostMatchMenu(id, target).openMenu(sender);
         }

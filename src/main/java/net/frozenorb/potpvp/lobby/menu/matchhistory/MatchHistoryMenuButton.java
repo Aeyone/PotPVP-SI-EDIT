@@ -22,7 +22,7 @@ public class MatchHistoryMenuButton extends Button {
 
     @Override
     public String getName(Player player) {
-        return ChatColor.GOLD.toString() + ChatColor.BOLD + "Match History";
+        return ChatColor.GOLD.toString() + ChatColor.BOLD + "Record";
     }
 
     @Override
@@ -30,10 +30,14 @@ public class MatchHistoryMenuButton extends Button {
         List<String> description = Lists.newArrayList();
         boolean isSelf = target.equals(player.getUniqueId());
         description.add(ChatColor.GRAY.toString() + ChatColor.STRIKETHROUGH + "----------------------");
-        description.add(ChatColor.GRAY + "View in-depth information");
-        description.add(ChatColor.GRAY + "about " + (isSelf ? "your " : UUIDUtils.name(target) + "'s ") + "past fights.");
+        if (isSelf) {
+            description.add(ChatColor.GRAY + "View your saved replays");
+            description.add(ChatColor.GRAY + "and match history.");
+        } else {
+            description.add(ChatColor.GRAY + "View " + UUIDUtils.name(target) + "'s match history.");
+        }
         description.add("");
-        description.add(ChatColor.GOLD + "Click to View!");
+        description.add(ChatColor.YELLOW + "Click to View!");
         description.add(ChatColor.GRAY.toString() + ChatColor.STRIKETHROUGH + "----------------------");
 
         return description;
@@ -41,12 +45,15 @@ public class MatchHistoryMenuButton extends Button {
 
     @Override
     public Material getMaterial(Player player) {
-        return Material.BOOK;
+        return Material.COMPASS;
     }
 
     @Override
     public void clicked(Player player, int slot, ClickType clickType) {
         Button.playNeutral(player);
-        new MatchHistoryMenu(target).openMenu(player);
+        net.frozenorb.potpvp.replay.integration.ReplayMenus.safe(player, () -> {
+            if (net.frozenorb.potpvp.PotPvPSI.getInstance().getReplayService() == null) throw new IllegalStateException("Records are unavailable.");
+            net.frozenorb.potpvp.PotPvPSI.getInstance().getReplayService().menus().records(player, target);
+        });
     }
 }
