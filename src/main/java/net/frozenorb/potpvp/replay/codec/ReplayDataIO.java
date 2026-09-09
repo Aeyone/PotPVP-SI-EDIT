@@ -12,6 +12,51 @@ public final class ReplayDataIO {
     public static int count(DataInput in,int max) throws IOException {
         int n=in.readInt(); if(n<0 || n>max) throw new IOException("Invalid count/length: "+n); return n;
     }
+    public static void varInt(DataOutput out,int value) throws IOException {
+        if(value<0) throw new IOException("Negative VarInt");
+        while((value & ~0x7F)!=0) {
+            out.writeByte((value & 0x7F) | 0x80);
+            value >>>= 7;
+        }
+        out.writeByte(value);
+    }
+    public static int varInt(DataInput in,int max) throws IOException {
+        return (int) unsignedVarInt(in, max);
+    }
+    private static long unsignedVarInt(DataInput in,long max) throws IOException {
+        long result=0L;
+        for(int shift=0;shift<=28;shift+=7) {
+            int value=in.readUnsignedByte();
+            result|=(long)(value & 0x7F)<<shift;
+            if((value & 0x80)==0) {
+                if(result>max) throw new IOException("Invalid VarInt: "+result);
+                return result;
+            }
+        }
+        throw new IOException("VarInt too long");
+    }
+    public static void signedVarInt(DataOutput out,int value) throws IOException {
+        long raw=((long)value << 1) ^ (value >> 31);
+        while ((raw & ~0x7FL)!=0) {
+            out.writeByte((int)(raw & 0x7F) | 0x80);
+            raw >>>= 7;
+        }
+        out.writeByte((int)raw);
+    }
+    public static int signedVarInt(DataInput in) throws IOException {
+        int raw=(int)unsignedVarInt(in,0xffffffffL);
+        return (raw >>> 1) ^ -(raw & 1);
+    }
+    public static void compactBlob(DataOutput out,Blob value) throws IOException {
+        if(value.size()>MAX_BLOB) throw new IOException("Payload too large");
+        varInt(out,value.size());
+        out.write(value.bytes());
+    }
+    public static Blob compactBlob(DataInput in) throws IOException {
+        byte[] b=new byte[varInt(in,MAX_BLOB)];
+        in.readFully(b);
+        return new Blob(b);
+    }
     public static void string(DataOutput out,String s) throws IOException {
         byte[] b=s.getBytes(StandardCharsets.UTF_8);
         if(b.length>65536) throw new IOException("String too long");
@@ -82,11 +127,7 @@ public final class ReplayDataIO {
         }
     }
     public static ReplayMetadata metadata(DataInput in) throws IOException {
-        return metadata(in, false);
-    }
-    public static ReplayMetadata metadata(DataInput in, boolean legacy) throws IOException {
-        String id=legacy ? uuid(in).toString() : string(in); String match=string(in);
-        if (legacy) id=match;
+        String id=string(in),match=string(in);
         int protocol=in.readInt(); long created=in.readLong(); int duration=in.readInt();
         String arena=string(in),version=string(in),world=string(in); Position origin=position(in),camera=position(in);
         int sx=in.readInt(),sy=in.readInt(),sz=in.readInt(); String kit=string(in),kitName=string(in); boolean ranked=in.readBoolean();

@@ -33,14 +33,7 @@ public final class FileReplayRepository implements ReplayRepository {
                     ReplayMetadata m;
                     try(InputStream in=Files.newInputStream(p)) { m=codec.readMetadata(in); }
                     String id = parseId(m.matchId);
-                    if (!stem.equals(id)) {
-                        // The previous format used a random UUID filename and already stored the original Match ID.
-                        if (!UUID.fromString(stem).toString().equalsIgnoreCase(stem)) throw new IOException("Invalid legacy filename");
-                        Path migrated = path(id);
-                        if (Files.exists(migrated)) throw new IOException("Match ID collision during migration: " + id);
-                        Files.move(p, migrated, StandardCopyOption.ATOMIC_MOVE);
-                    }
-                    if(!m.replayId.equals(id)) throw new IOException("Replay file ID mismatch");
+                    if (!stem.equals(id) || !m.replayId.equals(id)) throw new IOException("Replay file ID mismatch");
                     if(retentionDays > 0 && m.createdAt<cutoff) { delete(id); } else index.put(id,m);
                 } catch(Exception e) { logger.log(Level.WARNING,"Cannot index replay "+p.getFileName(),e); }
             }
@@ -60,7 +53,7 @@ public final class FileReplayRepository implements ReplayRepository {
     }
     @Override public ReplayRecording load(String id) throws IOException {
         Path p=path(id);
-        if(!Files.isRegularFile(p,LinkOption.NOFOLLOW_LINKS) || Files.size(p)>ReplayCodecV3.MAX_DECODED_BYTES)
+        if(!Files.isRegularFile(p,LinkOption.NOFOLLOW_LINKS) || Files.size(p)> ReplayBinaryCodec.MAX_DECODED_BYTES)
             throw new IOException("Replay missing or too large");
         try(InputStream in=Files.newInputStream(p)) {
             ReplayRecording recording=codec.read(in);

@@ -286,8 +286,8 @@ public final class ReplayProtocolV1_7_R4 implements ReplayProtocolAdapter {
     @Override public void equipment(Player viewer, int id, int slot, Blob item) { send(viewer, new PacketPlayOutEntityEquipment(id, slot, items.decodeNative(item))); }
     @Override public void metadata(Player viewer, int id, Blob metadata) { send(viewer, new PacketPlayOutEntityMetadata(id, watchers(metadata), true)); }
     @Override public void health(Player viewer, int id, Vitals vitals) {
-        send(viewer, new PacketPlayOutEntityMetadata(id, Arrays.asList(new WatchableObject(3, 6, (float) vitals.health),
-            new WatchableObject(0, 0, (byte) vitals.flags)), true));
+        // Flags belong to recorded metadata; Vitals may predate the latest burning/sneaking change.
+        send(viewer, new PacketPlayOutEntityMetadata(id, Collections.singletonList(new WatchableObject(3, 6, (float) vitals.health)), true));
     }
     @Override public void animation(Player viewer, int id, int animation) {
         PacketPlayOutAnimation packet = new PacketPlayOutAnimation();

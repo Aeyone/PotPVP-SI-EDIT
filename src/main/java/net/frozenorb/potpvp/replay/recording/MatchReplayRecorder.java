@@ -36,14 +36,13 @@ public final class MatchReplayRecorder {
         final int id;
         final BukkitReplayState inventoryCache = new BukkitReplayState();
         Position position;
-        Velocity velocity;
         Inventory inventory;
         Vitals vitals;
         Blob metadata;
         float head;
         Map<Integer, Effect> effects = new HashMap<>();
         Tracked(Entity entity, ReplayEntitySnapshot state) {
-            this.entity = entity; id = state.entityId; position = state.position; velocity = state.velocity;
+            this.entity = entity; id = state.entityId; position = state.position;
             inventory = state.inventory; vitals = state.vitals; metadata = state.metadata; head = state.headYaw;
             for (Effect e : state.effects) effects.put(e.id, e);
         }
@@ -179,10 +178,6 @@ public final class MatchReplayRecorder {
             else type = t.entity instanceof org.bukkit.entity.Item ? (correction ? ReplayEventType.ENTITY_TELEPORT : ReplayEventType.ENTITY_MOVE) : ReplayEventType.PROJECTILE_MOVE;
             event(type, t.id, ReplayPayloads.position(next)); t.position = next;
         }
-        Velocity velocity = BukkitReplayState.velocity(t.entity);
-        if (!velocity.equals(t.velocity)) {
-            event(player ? ReplayEventType.PLAYER_VELOCITY : ReplayEventType.ENTITY_VELOCITY, t.id, ReplayPayloads.velocity(velocity)); t.velocity = velocity;
-        }
     }
 
     private void samplePlayer(Tracked t, Player player, int heldSlot) {
@@ -194,11 +189,12 @@ public final class MatchReplayRecorder {
             if (!inventory.hand().equals(t.inventory.hand())) event(ReplayEventType.PLAYER_EQUIPMENT, t.id, ReplayPayloads.equipment(0, inventory.hand()));
             for (int slot = 0; slot < inventory.armor.size(); slot++) if (slot >= t.inventory.armor.size() || !inventory.armor.get(slot).equals(t.inventory.armor.get(slot)))
                 event(ReplayEventType.PLAYER_EQUIPMENT, t.id, ReplayPayloads.equipment(slot + 1, inventory.armor.get(slot)));
-            event(inventory.heldSlot != t.inventory.heldSlot ? ReplayEventType.PLAYER_HELD_ITEM : ReplayEventType.PLAYER_INVENTORY, t.id, ReplayPayloads.inventory(inventory));
             t.inventory = inventory;
         }
         Vitals vitals = protocol.vitals(player);
-        if (!vitals.equals(t.vitals)) { event(ReplayEventType.PLAYER_HEALTH, t.id, ReplayPayloads.vitals(vitals)); t.vitals = vitals; }
+        if (vitals.health != t.vitals.health || vitals.maxHealth != t.vitals.maxHealth)
+            event(ReplayEventType.PLAYER_HEALTH, t.id, ReplayPayloads.vitals(vitals));
+        t.vitals = vitals;
         Blob metadata = protocol.metadata(player);
         if (!metadata.equals(t.metadata)) { event(ReplayEventType.ENTITY_METADATA, t.id, metadata); t.metadata = metadata; }
         Map<Integer, Effect> effects = new HashMap<>();

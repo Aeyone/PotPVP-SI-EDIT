@@ -5,7 +5,7 @@ import net.frozenorb.potpvp.replay.codec.ReplayDataIO;
 import net.frozenorb.potpvp.replay.model.*;
 import net.frozenorb.potpvp.replay.model.ReplayData.*;
 
-/** Stable V2 payload schemas. The same readers validate files and feed playback. */
+/** Stable replay domain payload schemas. The same readers validate files and feed playback. */
 public final class ReplayPayloads {
     private ReplayPayloads() {}
     public interface Writer { void write(DataOutputStream out) throws IOException; }

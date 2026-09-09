@@ -6,10 +6,10 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.logging.Level;
-import mkremins.fanciful.FancyMessage;
+
 import net.frozenorb.potpvp.PotPvPSI;
 import net.frozenorb.potpvp.follow.FollowHandler;
-import net.frozenorb.potpvp.replay.codec.ReplayCodecV3;
+import net.frozenorb.potpvp.replay.codec.ReplayBinaryCodec;
 import net.frozenorb.potpvp.replay.model.*;
 import net.frozenorb.potpvp.replay.playback.*;
 import net.frozenorb.potpvp.replay.protocol.ReplayProtocolAdapter;
@@ -23,10 +23,9 @@ import org.bukkit.event.HandlerList;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.scheduler.BukkitTask;
 
-import static net.frozenorb.potpvp.follow.command.UnfollowCommand.unfollow;
-
 /** Wiring, bounded IO, permissions, and lifecycle; capture and rendering have separate owners. */
 public final class ReplayService implements AutoCloseable {
+    private static final int SEEK_KEYFRAME_INTERVAL = 40;
     private final PotPvPSI plugin;
     private final ReplaySettings settings;
     private final FileReplayRepository repository;
@@ -54,7 +53,7 @@ public final class ReplayService implements AutoCloseable {
         if (!Bukkit.getServer().getClass().getPackage().getName().endsWith(".v1_7_R4"))
             throw new IllegalStateException("Replay requires the verified Hylist v1_7_R4 adapter");
         ReplayProtocolAdapter protocol = new ReplayProtocolV1_7_R4();
-        repository = new FileReplayRepository(settings.storage, new ReplayCodecV3(), plugin.getLogger());
+        repository = new FileReplayRepository(settings.storage, new ReplayBinaryCodec(settings.compressionLevel), plugin.getLogger());
         io = new ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS,
             new ArrayBlockingQueue<>(settings.pendingWrites), runnable -> {
                 Thread thread = new Thread(runnable, "Practice-Replay-IO");
@@ -164,7 +163,8 @@ public final class ReplayService implements AutoCloseable {
         try {
             io.execute(() -> {
                 try {
-                    repository.save(ReplayKeyframeIndex.build(recording, settings.keyframeTicks));
+                    ReplayKeyframeIndex.validate(recording);
+                    repository.save(new ReplayStorageOptimizer(settings.compactPositions, settings.compactVelocities).optimize(recording));
                     library.prune(repository);
                 } catch (Exception ex) { plugin.getLogger().log(Level.SEVERE, "Cannot save replay " + recording.metadata.replayId, ex); }
                 finally { pendingBytes.addAndGet(-recording.estimatedBytes); writing.remove(recording.metadata.replayId); }
@@ -214,7 +214,7 @@ public final class ReplayService implements AutoCloseable {
         try {
             io.execute(() -> {
                 try {
-                    ReplayRecording recording = ReplayKeyframeIndex.build(repository.load(id), settings.keyframeTicks);
+                    ReplayRecording recording = ReplayKeyframeIndex.build(repository.load(id), SEEK_KEYFRAME_INTERVAL);
 
                     complete(() -> {
                         if (!request.equals(loading.get(playerId))) return;

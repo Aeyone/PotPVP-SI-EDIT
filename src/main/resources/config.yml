@@ -9,3 +9,9 @@ Redis:
 replay:
   enabled: true
   storage: replays
+  # 1-9: higher values save disk space but use more CPU on the replay IO worker.
+  compression-level: 6
+  # Keep the same 1.7 movement/rotation packets instead of storing invisible fractional precision.
+  compact-positions: true
+  # Compact only velocities whose packets match at every supported replay speed.
+  compact-velocities: true
