@@ -41,7 +41,11 @@ public final class ReplayCommitButton extends Button {
                 new DeleteReplayMenu(draft).openMenu(player);
             } else {
                 PotPvPSI.getInstance().getReplayService().menus().commit(player, draft, false,
-                    () -> draft.getBack().accept(player));
+                    () -> {
+                        if (draft.getBack() != null) draft.getBack().accept(player);
+                        else player.closeInventory();
+                    }
+                );
             }
         });
     }

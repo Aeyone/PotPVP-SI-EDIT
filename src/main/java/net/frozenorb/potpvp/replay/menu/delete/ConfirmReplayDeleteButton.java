@@ -38,7 +38,11 @@ public final class ConfirmReplayDeleteButton extends Button {
     public void clicked(Player player, int slot, ClickType clickType) {
         ReplayMenus.click(player, clickType, () -> {
             PotPvPSI.getInstance().getReplayService().menus().commit(player, draft, true,
-                () -> draft.getBack().accept(player));
+                () -> {
+                    if (draft.getBack() != null) draft.getBack().accept(player);
+                    else player.closeInventory();
+                }
+            );
         });
     }
 }
