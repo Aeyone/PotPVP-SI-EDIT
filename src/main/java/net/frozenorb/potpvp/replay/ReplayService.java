@@ -71,7 +71,7 @@ public final class ReplayService implements AutoCloseable {
         packets = new ReplayPacketBridge(plugin, recordings, playback::isolated, playback::chunksChanged, player -> {
             ReplaySession session = playback.session(player);
             return session == null ? Collections.emptySet() : session.ghostNames();
-        }, playback::peerEntity);
+        }, playback::peerEntity, playback);
         consumptionSounds = new ReplayConsumptionSounds(plugin, recordings);
         Bukkit.getPluginManager().registerEvents(captureListener, plugin);
         Bukkit.getPluginManager().registerEvents(blockListener, plugin);
@@ -150,7 +150,7 @@ public final class ReplayService implements AutoCloseable {
         while ((completion = completions.poll()) != null) {
             try { completion.run(); } catch (RuntimeException ex) { plugin.getLogger().log(Level.SEVERE, "Replay completion failed", ex); }
         }
-        blockListener.flush(); recordings.tick(); playback.tick();
+        blockListener.flush(); recordings.tick(); playback.handleInteractions(menus::control); playback.tick();
         if (ticks % 20 == 0) invites.prune();
         if (++ticks % (20 * 60 * 60 * 24) == 0) {
             try { io.execute(() -> {

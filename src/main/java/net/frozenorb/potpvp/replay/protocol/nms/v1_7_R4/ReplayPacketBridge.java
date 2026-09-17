@@ -12,6 +12,7 @@ import net.frozenorb.potpvp.replay.event.*;
 import net.frozenorb.potpvp.replay.model.ReplayData.*;
 import net.frozenorb.potpvp.replay.model.ReplayData.Position;
 import net.frozenorb.potpvp.replay.recording.*;
+import net.frozenorb.potpvp.replay.playback.ReplayPlaybackManager;
 
 import net.minecraft.server.v1_7_R4.*;
 
@@ -63,10 +64,14 @@ public final class ReplayPacketBridge extends PacketAdapter implements AutoClose
             SPAWN_ENTITY_WEATHER,
             MAP_CHUNK,
             MAP_CHUNK_BULK,
-            SCOREBOARD_TEAM
+            SCOREBOARD_TEAM,
+            PacketType.Play.Client.BLOCK_DIG,
+            PacketType.Play.Client.BLOCK_PLACE,
+            PacketType.Play.Client.ARM_ANIMATION
     );
 
     private final ReplayRecordingManager recordings;
+    private final ReplayPlaybackManager playback;
     private final Predicate<Player> isolated;
     private final Consumer<Player> chunks;
     private final java.util.function.Function<Player, Set<String>> ghostNames;
@@ -83,11 +88,13 @@ public final class ReplayPacketBridge extends PacketAdapter implements AutoClose
             Predicate<Player> isolated,
             Consumer<Player> chunks,
             java.util.function.Function<Player, Set<String>> ghostNames,
-            java.util.function.BiPredicate<Player, Integer> peerEntity
+            java.util.function.BiPredicate<Player, Integer> peerEntity,
+            ReplayPlaybackManager playback
     ) {
         super(plugin, ListenerPriority.HIGHEST, TYPES);
 
         this.recordings = recordings;
+        this.playback = playback;
         this.isolated = isolated;
         this.chunks = chunks;
         this.ghostNames = ghostNames;
@@ -104,6 +111,34 @@ public final class ReplayPacketBridge extends PacketAdapter implements AutoClose
         PacketFields.field(PacketPlayOutMapChunkBulk.class, "b");
 
         ProtocolLibrary.getProtocolManager().addPacketListener(this);
+    }
+
+    @Override
+    public void onPacketReceiving(PacketEvent event) {
+        Player player = event.getPlayer();
+        if (!isolated.test(player)) return;
+        // Stop the request before NMS can edit a block, including paths without a Bukkit event.
+        // Only immutable packet coordinates are queued here; world/player state is read on tick.
+        event.setCancelled(true);
+        Object packet = event.getPacket().getHandle();
+        if (packet instanceof PacketPlayInBlockDig) {
+            PacketPlayInBlockDig dig = (PacketPlayInBlockDig) packet;
+            int action = dig.g(); // Verified in the supplied server jar: 0/1/2 = start/cancel/finish.
+            BlockPosition position = action >= 0 && action <= 2 ? interactionPosition(dig.c(), dig.d(), dig.e()) : null;
+            playback.queueInteraction(player, position, action == 0, action == 3 || action == 4);
+        } else if (packet instanceof PacketPlayInBlockPlace) {
+            PacketPlayInBlockPlace place = (PacketPlayInBlockPlace) packet;
+            BlockPosition position = place.getFace() >= 0 && place.getFace() <= 5
+                ? interactionPosition(place.c(), place.d(), place.e()) : null;
+            playback.queueInteraction(player, position, true, true);
+        } else if (packet instanceof PacketPlayInArmAnimation) {
+            playback.queueInteraction(player, null, true, false);
+        }
+    }
+
+    private static BlockPosition interactionPosition(int x, int y, int z) {
+        return y < 0 || y > 255 || Math.abs((long) x) > 30000000 || Math.abs((long) z) > 30000000
+            ? null : new BlockPosition(x, y, z);
     }
 
     @Override

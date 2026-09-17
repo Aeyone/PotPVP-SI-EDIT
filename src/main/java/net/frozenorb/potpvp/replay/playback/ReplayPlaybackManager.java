@@ -6,6 +6,7 @@ import java.util.logging.Level;
 import net.frozenorb.potpvp.PotPvPSI;
 import net.frozenorb.potpvp.replay.integration.ReplayArenaLease;
 import net.frozenorb.potpvp.replay.model.ReplayRecording;
+import net.frozenorb.potpvp.replay.model.ReplayData.BlockPosition;
 import net.frozenorb.potpvp.replay.protocol.ReplayProtocolAdapter;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -21,6 +22,15 @@ public final class ReplayPlaybackManager {
     private final Map<Integer, ReplaySession> viewerEntities = new ConcurrentHashMap<>();
     private final Map<UUID, List<String>> scores = new ConcurrentHashMap<>();
     private final Set<Player> changedChunks = Collections.newSetFromMap(new ConcurrentHashMap<>());
+    private final Map<UUID, Interaction> interactions = new ConcurrentHashMap<>();
+
+    private static final class Interaction {
+        final Player player;
+        final ReplaySession session;
+        final Set<BlockPosition> blocks = new LinkedHashSet<>();
+        boolean control, inventory;
+        Interaction(Player player, ReplaySession session) { this.player = player; this.session = session; }
+    }
 
     public ReplayPlaybackManager(PotPvPSI plugin, ReplayProtocolAdapter protocol, int limit, long memoryLimit) {
         this.plugin = plugin; this.protocol = protocol; this.limit = limit; this.memoryLimit = memoryLimit;
@@ -40,6 +50,35 @@ public final class ReplayPlaybackManager {
         if (!busy.add(player.getUniqueId())) throw new IllegalStateException("You are already watching or loading a replay.");
     }
     public void chunksChanged(Player reference) { changedChunks.add(reference); }
+    public void queueInteraction(Player player, BlockPosition block, boolean control, boolean inventory) {
+        ReplaySession session = session(player);
+        if (session == null) return;
+        interactions.compute(player.getUniqueId(), (id, pending) -> {
+            if (pending == null || pending.session != session) pending = new Interaction(player, session);
+            if (block != null && pending.blocks.size() < 32) pending.blocks.add(block);
+            pending.control |= control; pending.inventory |= inventory;
+            return pending;
+        });
+    }
+
+    /** Drain network input on the main thread, once per viewer/tick. Never load chunks from packet coordinates. */
+    public void handleInteractions(java.util.function.Consumer<Player> control) {
+        for (UUID id : interactions.keySet()) {
+            Interaction input = interactions.remove(id);
+            if (input == null || session(id) != input.session || input.session.isClosed() || !input.player.isOnline()) continue;
+            Player player = input.player;
+            org.bukkit.Location at = player.getLocation();
+            org.bukkit.World world = at.getWorld();
+            for (BlockPosition p : input.blocks) {
+                if (p.y < 0 || p.y >= 256 || Math.abs(p.x - at.getX()) > 8
+                    || Math.abs(p.y - at.getY()) > 8 || Math.abs(p.z - at.getZ()) > 8
+                    || !world.isChunkLoaded(p.x >> 4, p.z >> 4)) continue;
+                input.session.correctBlocks(player, world.getBlockAt(p.x, p.y, p.z));
+            }
+            if (input.inventory) player.updateInventory();
+            if (input.control) control.accept(player);
+        }
+    }
     public void start(Player player, ReplayRecording recording) {
         if (!busy(player.getUniqueId()) || session(player) != null) throw new IllegalStateException("Replay reservation expired");
         if (recording.metadata.protocolVersion != protocol.protocolVersion()) throw new IllegalArgumentException("This replay uses an incompatible server protocol.");
@@ -92,6 +131,7 @@ public final class ReplayPlaybackManager {
         }
     }
     private void stopViewer(Player player, String message, boolean returnToLobby) {
+        interactions.remove(player.getUniqueId());
         ReplaySession session = sessions.remove(player.getUniqueId());
         viewerEntities.remove(player.getEntityId());
         boolean reserved = busy.remove(player.getUniqueId()); scores.remove(player.getUniqueId()); changedChunks.remove(player);
@@ -123,5 +163,5 @@ public final class ReplayPlaybackManager {
         try { new ReplayCleanup().close(cleanup.toArray(new Runnable[0])); }
         catch (RuntimeException ex) { plugin.getLogger().log(Level.SEVERE, "Shared replay cleanup failed: " + session.replayId(), ex); }
     }
-    public void shutdown() { for (ReplaySession session : sessions()) stopSession(session, null); busy.clear(); viewerEntities.clear(); changedChunks.clear(); scores.clear(); }
+    public void shutdown() { for (ReplaySession session : sessions()) stopSession(session, null); busy.clear(); viewerEntities.clear(); changedChunks.clear(); scores.clear(); interactions.clear(); }
 }

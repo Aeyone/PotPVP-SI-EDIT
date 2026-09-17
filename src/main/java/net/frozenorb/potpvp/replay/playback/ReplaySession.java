@@ -89,6 +89,7 @@ public final class ReplaySession {
     public void tick() throws IOException {
         if (isClosed()) return;
         if (views.isEmpty()) { clock.stop(); return; }
+        for (View view : views.values()) view.scene.flushBlocks();
         if (clock.getState() == ReplayClock.State.SEEKING) {
             boolean ready = pendingSeek != null;
             for (View view : views.values()) {
@@ -122,7 +123,7 @@ public final class ReplaySession {
             synchronizing = false;
         }
         if (!started) { started = true; timeline.dispatch(this::render); }
-        else { for (View view : views.values()) view.scene.flushBlocks(); timeline.tick(this::render); }
+        else { timeline.tick(this::render); }
         if (clock.getState() == ReplayClock.State.PAUSED || clock.getState() == ReplayClock.State.FINISHED)
             for (View view : views.values()) view.scene.freeze();
         updateTab();

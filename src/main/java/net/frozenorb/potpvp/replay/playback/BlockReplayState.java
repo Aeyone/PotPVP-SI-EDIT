@@ -33,10 +33,12 @@ public final class BlockReplayState {
         // Run after cancelled Bukkit events have rolled back temporary placements. Real block
         // correction packets are filtered during replay, so send the current replay state ourselves.
         if (!corrections.isEmpty()) {
-            BlockPosition offset = arena.translate(new BlockPosition(0, 0, 0));
+            Position offset = arena.translate(new Position(0, 0, 0, 0, 0, false));
             for (Map.Entry<BlockPosition, org.bukkit.block.Block> correction : corrections.entrySet()) {
                 BlockPosition p = correction.getKey();
-                BlockState state = blocks.get(new BlockPosition(p.x - offset.x, p.y - offset.y, p.z - offset.z));
+                int recordedY = p.y - (int) offset.y;
+                BlockState state = recordedY < 0 || recordedY > 255 ? null
+                    : blocks.get(new BlockPosition(p.x - (int) offset.x, recordedY, p.z - (int) offset.z));
                 protocol.block(viewer, state == null ? BukkitReplayState.block(correction.getValue()) : arena.translate(state));
             }
             corrections.clear();
