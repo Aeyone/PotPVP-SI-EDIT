@@ -54,7 +54,6 @@ public final class ReplayViewerSession {
         for (Player other : Bukkit.getOnlinePlayers()) if (!other.equals(player)) { player.hidePlayer(other); other.hidePlayer(player); }
         teleport(camera);
         player.updateInventory();
-        player.sendMessage(ChatColor.GREEN + "Use your hotbar to control the replay or leave. Playback controls are shared with everyone.");
     }
     public boolean isTeleporting() { return teleporting; }
     public void teleport(Location target) {

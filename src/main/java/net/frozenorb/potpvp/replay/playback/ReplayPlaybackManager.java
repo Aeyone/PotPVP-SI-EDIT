@@ -84,7 +84,7 @@ public final class ReplayPlaybackManager {
     public void stop(Player player, String message) {
         ReplaySession session = session(player);
         if (session != null && session.isOwner(player.getUniqueId())) {
-            stopSession(session, message == null ? "The replay host left. Returning to the lobby." : message);
+            stopSession(session, message == null ? "Replay ended." : message);
             // Also release a reservation if the host failed before addViewer stored its transaction.
             stopViewer(player, null, false);
         } else {

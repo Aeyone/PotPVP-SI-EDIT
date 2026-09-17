@@ -332,7 +332,8 @@ public final class ReplayPacketBridge extends PacketAdapter implements AutoClose
                             id,
                             ReplayPayloads.breakProgress(
                                     block(position),
-                                    number(packet, "e").intValue()
+                                    // NMS writes this int as one byte; capture what the client receives.
+                                    number(packet, "e").intValue() & 0xFF
                             )
                     );
                 }

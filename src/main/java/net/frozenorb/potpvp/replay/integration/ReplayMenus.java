@@ -27,7 +27,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import static net.frozenorb.potpvp.PotPvPLang.LEFT_ARROW;
 import static net.frozenorb.potpvp.PotPvPLang.RIGHT_ARROW;
 
-/** GUI navigation and player-bound chat callbacks. Only /replay <matchId> is a registered replay command. */
+/** GUI navigation and player-bound chat callbacks. */
 public final class ReplayMenus implements Listener {
     private final ReplayService service;
     private final Map<UUID, SavedReplayDraft> renaming = new ConcurrentHashMap<>();

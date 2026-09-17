@@ -32,6 +32,21 @@ public final class MatchDeathMessageListener implements Listener {
     private static final String NO_KILLER_MESSAGE = ChatColor.translateAlternateColorCodes('&', "%s&7 died.");
     private static final String KILLED_BY_OTHER_MESSAGE = ChatColor.translateAlternateColorCodes('&', "%s&7 killed %s&7.");
 
+    static String replayColoredName(Match match, Player player) {
+        int teamIndex = match.getTeams().indexOf(
+                match.getPreviousTeam(player.getUniqueId())
+        );
+
+        ChatColor color = ChatColor.GRAY;
+        if (teamIndex >= 0) {
+            color = match.getTeams().size() == 2
+                    ? (teamIndex == 0 ? ChatColor.LIGHT_PURPLE : ChatColor.AQUA)
+                    : ChatColor.RED;
+        }
+
+        return color + player.getName();
+    }
+
     @EventHandler(priority = EventPriority.LOW)
     public void onPlayerDeath(PlayerDeathEvent event) {
         MatchHandler matchHandler = PotPvPSI.getInstance().getMatchHandler();
@@ -70,6 +85,16 @@ public final class MatchDeathMessageListener implements Listener {
                PotPvPSI.getInstance().getFakeChatManager().getSession(onlinePlayer).triggerLOLSpam(20);
             }
 
+        }
+
+        if (PotPvPSI.getInstance().getReplayService() != null) {
+            String replayMessage;
+            if (killer == null || match.isSpectator(killer.getUniqueId())) {
+                replayMessage = String.format(NO_KILLER_MESSAGE, replayColoredName(match, killed));
+            } else {
+                replayMessage = String.format(KILLED_BY_OTHER_MESSAGE, replayColoredName(match, killer), replayColoredName(match, killed));
+            }
+            PotPvPSI.getInstance().getReplayService().recordings().message(match, replayMessage);
         }
 
         playDeathLightning(match, killed.getLocation());

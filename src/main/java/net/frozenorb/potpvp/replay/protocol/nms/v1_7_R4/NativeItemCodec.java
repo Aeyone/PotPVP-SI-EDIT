@@ -10,6 +10,24 @@ public final class NativeItemCodec {
     public static boolean hasItem(int type) { return Item.getById(type) != null; }
     private static final int MAX_ITEM_BYTES = 1024 * 1024;
 
+    public static String hoverTag(org.bukkit.inventory.ItemStack stack) {
+        ItemStack item = CraftItemStack.asNMSCopy(stack);
+        if (item.tag != null) {
+            NBTTagCompound display = item.tag.getCompound("display");
+            NBTTagList lore = display.getList("Lore", 8);
+            if (lore.size() > 0) {
+                NBTTagList hoverLore = new NBTTagList();
+                for (int i = 0; i < lore.size(); i++) {
+                    String line = lore.getString(i);
+                    // Legacy SHOW_ITEM parsing renders an empty string as literal quotes.
+                    hoverLore.add(new NBTTagString(line.isEmpty() ? " " : line));
+                }
+                display.set("Lore", hoverLore);
+            }
+        }
+        return item.save(new NBTTagCompound()).toString();
+    }
+
     public Blob encode(org.bukkit.inventory.ItemStack stack) {
         return encodeNative(stack == null ? null : CraftItemStack.asNMSCopy(stack));
     }

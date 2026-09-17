@@ -174,6 +174,7 @@ public final class ReplayScene {
         if (failure != null) throw failure;
     }
     public void resendBlocks() { blocks.resend(); }
+    public void correctBlock(org.bukkit.block.Block block) { blocks.correct(block); }
     public void hideWorldEntities() { protocol.hideWorldEntities(viewer); }
     public void refreshWorldEntities() { protocol.refreshWorldEntities(viewer); }
     public void flushBlocks() { blocks.flushBatch(); }

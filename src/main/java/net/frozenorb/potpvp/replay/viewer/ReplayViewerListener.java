@@ -13,6 +13,10 @@ public final class ReplayViewerListener implements Listener {
     private final ReplayService service;
     public ReplayViewerListener(ReplayService service) { this.service = service; }
     private boolean busy(Entity entity) { return entity instanceof Player && service.busy(entity.getUniqueId()); }
+    private void correctBlocks(Player player, org.bukkit.block.Block block) {
+        ReplaySession session = service.playback().session(player);
+        if (session != null) session.correctBlocks(player, block);
+    }
     @EventHandler(priority = EventPriority.LOWEST)
     public void quit(PlayerQuitEvent e) { service.leave(e.getPlayer(), null); }
     @EventHandler(priority = EventPriority.LOWEST)
@@ -34,6 +38,7 @@ public final class ReplayViewerListener implements Listener {
     public void interact(PlayerInteractEvent e) {
         if (busy(e.getPlayer())) {
             e.setCancelled(true); e.setUseItemInHand(Event.Result.DENY); e.setUseInteractedBlock(Event.Result.DENY);
+            correctBlocks(e.getPlayer(), e.getClickedBlock());
             if (e.getAction() != Action.PHYSICAL) service.menus().control(e.getPlayer());
         }
     }
@@ -44,9 +49,26 @@ public final class ReplayViewerListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void drop(PlayerDropItemEvent e) { if (busy(e.getPlayer())) e.setCancelled(true); }
     @EventHandler(priority = EventPriority.HIGHEST)
-    public void place(BlockPlaceEvent e) { if (busy(e.getPlayer())) e.setCancelled(true); }
+    public void place(BlockPlaceEvent e) {
+        if (busy(e.getPlayer())) {
+            e.setCancelled(true); e.setBuild(false);
+            correctBlocks(e.getPlayer(), e.getBlock());
+        }
+    }
     @EventHandler(priority = EventPriority.HIGHEST)
-    public void breaking(BlockBreakEvent e) { if (busy(e.getPlayer())) e.setCancelled(true); }
+    public void breaking(BlockBreakEvent e) {
+        if (busy(e.getPlayer())) {
+            e.setCancelled(true); e.setExpToDrop(0);
+            correctBlocks(e.getPlayer(), e.getBlock());
+        }
+    }
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void blockDamage(BlockDamageEvent e) {
+        if (busy(e.getPlayer())) {
+            e.setCancelled(true); e.setInstaBreak(false);
+            correctBlocks(e.getPlayer(), e.getBlock());
+        }
+    }
     @EventHandler(priority = EventPriority.HIGHEST)
     public void empty(PlayerBucketEmptyEvent e) { if (busy(e.getPlayer())) e.setCancelled(true); }
     @EventHandler(priority = EventPriority.HIGHEST)

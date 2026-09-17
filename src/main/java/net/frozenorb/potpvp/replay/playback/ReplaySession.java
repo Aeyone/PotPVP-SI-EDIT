@@ -53,6 +53,8 @@ public final class ReplaySession {
         timeline = new ReplayTimeline(recording.events, recording.metadata.durationTicks, clock);
     }
     public String replayId() { return recording.metadata.replayId; }
+    public UUID sessionId() { return sessionId; }
+    public ReplayMetadata metadata() { return recording.metadata; }
     public UUID owner() { return owner; }
     public boolean isOwner(UUID player) { return owner.equals(player); }
     public void requireOpen() {
@@ -162,6 +164,19 @@ public final class ReplaySession {
         resetRecordedState(null); started = false; synchronizing = true; warmup = 2; timeline.restart(); hotbars();
     }
     public void resyncBlocks(Player player) { if (!closed && views.containsKey(player)) views.get(player).scene.resendBlocks(); }
+    public void correctBlocks(Player player, org.bukkit.block.Block block) {
+        View view = views.get(player);
+        if (isClosed() || view == null || block == null || !player.getWorld().equals(block.getWorld())) return;
+        view.scene.correctBlock(block);
+        // Also undo predicted placement and the other half of doors/beds next to the clicked block.
+        for (org.bukkit.block.BlockFace face : BLOCK_FACES) view.scene.correctBlock(block.getRelative(face));
+    }
+
+    private static final org.bukkit.block.BlockFace[] BLOCK_FACES = {
+        org.bukkit.block.BlockFace.UP, org.bukkit.block.BlockFace.DOWN,
+        org.bukkit.block.BlockFace.NORTH, org.bukkit.block.BlockFace.SOUTH,
+        org.bukkit.block.BlockFace.EAST, org.bukkit.block.BlockFace.WEST
+    };
     public boolean supportsSeek() { return true; }
     public void seek(double seconds) {
         requireOpen();

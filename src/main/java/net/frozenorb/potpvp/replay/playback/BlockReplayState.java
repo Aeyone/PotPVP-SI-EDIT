@@ -11,6 +11,7 @@ public final class BlockReplayState {
     private final Map<BlockPosition, BlockState> blocks = new LinkedHashMap<>();
     private final Set<BlockPosition> touched = new HashSet<>();
     private final Set<BlockPosition> pending = new LinkedHashSet<>();
+    private final Map<BlockPosition, org.bukkit.block.Block> corrections = new LinkedHashMap<>();
     private final ReplayArenaLease arena;
     private final ReplayProtocolAdapter protocol;
     private final Player viewer;
@@ -24,7 +25,22 @@ public final class BlockReplayState {
     }
     public void put(BlockState block) { blocks.put(block.position, block); touched.add(block.position); protocol.block(viewer, arena.translate(block)); }
     public void resend() { pending.addAll(blocks.keySet()); }
+    public void correct(org.bukkit.block.Block block) {
+        if (block.getY() >= 0 && block.getY() < 256 && corrections.size() < 256)
+            corrections.put(new BlockPosition(block.getX(), block.getY(), block.getZ()), block);
+    }
     public boolean flushBatch() {
+        // Run after cancelled Bukkit events have rolled back temporary placements. Real block
+        // correction packets are filtered during replay, so send the current replay state ourselves.
+        if (!corrections.isEmpty()) {
+            BlockPosition offset = arena.translate(new BlockPosition(0, 0, 0));
+            for (Map.Entry<BlockPosition, org.bukkit.block.Block> correction : corrections.entrySet()) {
+                BlockPosition p = correction.getKey();
+                BlockState state = blocks.get(new BlockPosition(p.x - offset.x, p.y - offset.y, p.z - offset.z));
+                protocol.block(viewer, state == null ? BukkitReplayState.block(correction.getValue()) : arena.translate(state));
+            }
+            corrections.clear();
+        }
         Iterator<BlockPosition> iterator = pending.iterator(); int budget = 512;
         while (iterator.hasNext() && budget-- > 0) {
             BlockPosition p = iterator.next(); iterator.remove(); protocol.block(viewer, arena.translate(blocks.get(p)));
@@ -37,6 +53,6 @@ public final class BlockReplayState {
             if (arena.world().isChunkLoaded(p.x >> 4, p.z >> 4))
                 protocol.block(viewer, BukkitReplayState.block(arena.world().getBlockAt(p.x, p.y, p.z)));
         }
-        blocks.clear(); touched.clear(); pending.clear();
+        blocks.clear(); touched.clear(); pending.clear(); corrections.clear();
     }
 }

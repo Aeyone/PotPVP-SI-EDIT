@@ -40,6 +40,8 @@ import net.frozenorb.potpvp.party.event.PartyMemberLeaveEvent;
 import net.frozenorb.qlib.cuboid.Cuboid;
 import net.frozenorb.qlib.util.PlayerUtils;
 
+import static net.frozenorb.potpvp.match.listener.MatchDeathMessageListener.replayColoredName;
+
 public final class MatchGeneralListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
@@ -138,6 +140,11 @@ public final class MatchGeneralListener implements Listener {
                 String playerFormatted = playerColor + player.getName();
 
                 onlinePlayer.sendMessage(playerFormatted + ChatColor.GRAY + " disconnected.");
+            }
+
+            if (PotPvPSI.getInstance().getReplayService() != null) {
+                String replayMessage = (replayColoredName(match, player) + ChatColor.GRAY + " disconnected.");
+                PotPvPSI.getInstance().getReplayService().recordings().message(match, replayMessage);
             }
         }
 

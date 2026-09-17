@@ -31,6 +31,7 @@ public final class ReplayService implements AutoCloseable {
     private final FileReplayRepository repository;
     private final ReplayRecordingManager recordings;
     private final ReplayPlaybackManager playback;
+    private final ReplayInviteHandler invites;
     private final ReplayBlockCaptureListener blockListener;
     private final ReplayCaptureListener captureListener;
     private final ReplayViewerListener viewerListener;
@@ -62,6 +63,7 @@ public final class ReplayService implements AutoCloseable {
             }, new ThreadPoolExecutor.AbortPolicy());
         recordings = new ReplayRecordingManager(plugin, settings, protocol, this::save, pendingBytes::get);
         playback = new ReplayPlaybackManager(plugin, protocol, settings.maxSessions, settings.totalBytes);
+        invites = new ReplayInviteHandler(playback);
         blockListener = new ReplayBlockCaptureListener(recordings);
         captureListener = new ReplayCaptureListener(recordings, blockListener::flush);
         viewerListener = new ReplayViewerListener(this);
@@ -149,6 +151,7 @@ public final class ReplayService implements AutoCloseable {
             try { completion.run(); } catch (RuntimeException ex) { plugin.getLogger().log(Level.SEVERE, "Replay completion failed", ex); }
         }
         blockListener.flush(); recordings.tick(); playback.tick();
+        if (ticks % 20 == 0) invites.prune();
         if (++ticks % (20 * 60 * 60 * 24) == 0) {
             try { io.execute(() -> {
                 try { library.prune(repository); }
@@ -238,6 +241,7 @@ public final class ReplayService implements AutoCloseable {
     }
 
     public void leave(Player player, String message) {
+        invites.remove(player.getUniqueId());
         loading.remove(player.getUniqueId());
         playback.stop(player, message);
 
@@ -255,6 +259,50 @@ public final class ReplayService implements AutoCloseable {
         playback.join(player, session);
     }
 
+    public void invite(Player sender, Player target) {
+        if (closed || !ready) throw new IllegalStateException("Replays are currently unavailable.");
+        if (!target.isOnline()) throw new IllegalStateException("That player is offline.");
+        invites.invite(sender.getUniqueId(), target.getUniqueId());
+        ReplaySession session = playback.session(sender);
+        ReplayMetadata metadata = session.metadata();
+        try {
+            io.execute(() -> {
+                org.bson.Document history = null;
+                try {
+                    history = net.frozenorb.potpvp.util.MongoUtils.getCollection(net.frozenorb.potpvp.match.MatchHandler.MONGO_COLLECTION_NAME)
+                        .find(com.mongodb.client.model.Filters.eq("_id", metadata.matchId))
+                        .projection(new org.bson.Document("_id", 1).append("kitType", 1).append("ranked", 1)
+                            .append("arena", 1).append("startedAt", 1).append("endedAt", 1)
+                            .append("winningPlayers", 1).append("losingPlayers", 1)).first();
+                } catch (RuntimeException ex) {
+                    plugin.getLogger().log(Level.WARNING, "Cannot load replay invite details for " + metadata.matchId, ex);
+                }
+                org.bson.Document details = history;
+                complete(() -> {
+                    if (!sender.isOnline() || !target.isOnline()) return;
+                    try {
+                        if (invites.invitedSession(target.getUniqueId(), sender.getUniqueId()) != session) return;
+                    } catch (IllegalStateException expired) { return; }
+                    net.frozenorb.potpvp.replay.integration.ReplayInviteMessage.send(sender, target, metadata, details);
+                });
+            });
+        } catch (RejectedExecutionException ex) {
+            invites.remove(target.getUniqueId());
+            throw new IllegalStateException("Replay storage is busy. Please try again.");
+        }
+        sender.sendMessage(
+                ChatColor.YELLOW + "Invited " +
+                ChatColor.AQUA + target.getName() +
+                ChatColor.YELLOW + " to watch this replay."
+        );
+    }
+
+    public void acceptInvite(Player player, Player sender) {
+        ReplaySession session = invites.invitedSession(player.getUniqueId(), sender.getUniqueId());
+        join(player, session);
+        invites.remove(player.getUniqueId());
+    }
+
     /** Snapshot membership after the leader's async load, so players who left the party are not moved. */
     private void joinGroup(Player leader) {
         ReplaySession session = playback.session(leader);
@@ -269,10 +317,9 @@ public final class ReplayService implements AutoCloseable {
             if (!visited.add(target.getUniqueId())) continue;
             if (playback.session(target) != session) {
                 try {
-                    target.closeInventory(); join(target, session);
-                    target.sendMessage(ChatColor.GREEN + "Joined the shared replay. Everyone can control playback. The replay ends when the host leaves.");
+                    target.closeInventory();
+                    join(target, session);
                 } catch (RuntimeException ex) {
-                    target.sendMessage(ChatColor.YELLOW + "Could not join the shared replay: " + ex.getMessage());
                     continue;
                 }
             }
@@ -286,7 +333,7 @@ public final class ReplayService implements AutoCloseable {
         if (closed) return;
         // Freeze live state before Practice restores arenas or removes match players.
         blockListener.flush(); recordings.shutdown();
-        closed = true; task.cancel(); packets.close(); consumptionSounds.close(); playback.shutdown(); loading.clear(); completions.clear();
+        closed = true; task.cancel(); packets.close(); consumptionSounds.close(); playback.shutdown(); invites.clear(); loading.clear(); completions.clear();
         HandlerList.unregisterAll(captureListener); HandlerList.unregisterAll(blockListener); HandlerList.unregisterAll(viewerListener);
         HandlerList.unregisterAll(menus);
         io.shutdown(); // accepted jobs contain immutable data only, never Bukkit callbacks on this worker
