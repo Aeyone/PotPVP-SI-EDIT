@@ -161,6 +161,9 @@ public final class Party {
     }
 
     public void join(Player player) {
+        if (player == null || !player.isOnline()) {
+            return;
+        }
         if (members.contains(player.getUniqueId())) {
             return;
         }
@@ -190,7 +193,10 @@ public final class Party {
     }
 
     public void leave(Player player) {
-        if (isLeader(player.getUniqueId()) && members.size() == 1) {
+        if (isLeader(player.getUniqueId()) && members.stream()
+            .filter(member -> !member.equals(player.getUniqueId()))
+            .map(Bukkit::getPlayer)
+            .noneMatch(this::canLeadParty)) {
             disband();
             return;
         }
@@ -203,8 +209,12 @@ public final class Party {
 
         // randomly elect new leader if needed
         if (leader.equals(player.getUniqueId())) {
-            UUID[] membersArray = members.toArray(new UUID[members.size()]);
-            Player newLeader = Bukkit.getPlayer(membersArray[qLib.RANDOM.nextInt(membersArray.length)]);
+            List<Player> candidates = new ArrayList<>();
+            for (UUID member : members) {
+                Player candidate = Bukkit.getPlayer(member);
+                if (canLeadParty(candidate)) candidates.add(candidate);
+            }
+            Player newLeader = candidates.get(qLib.RANDOM.nextInt(candidates.size()));
 
             this.leader = newLeader.getUniqueId();
             message(ChatColor.AQUA + newLeader.getName() + ChatColor.YELLOW + " has been randomly promoted to leader of your party.");
@@ -223,10 +233,22 @@ public final class Party {
     }
 
     public void setLeader(Player player) {
+        if (!canLeadParty(player)) {
+            message(ChatColor.RED + "Bots cannot be party leaders.");
+            return;
+        }
+        Player previousLeader = Bukkit.getPlayer(leader);
+        if (previousLeader != null) {
+            PotPvPSI.getInstance().getBotPendingManager().cancelPartyJoins(previousLeader);
+        }
         this.leader = player.getUniqueId();
 
         message(ChatColor.AQUA + player.getName() + ChatColor.YELLOW + " has been promoted to leader of your party.");
         resetInventoriesDelayed();
+    }
+
+    private boolean canLeadParty(Player player) {
+        return player != null && player.isOnline() && !PotPvPSI.getInstance().getBotManager().isBot(player.getName());
     }
 
     public void disband() {

@@ -10,11 +10,11 @@ import org.bukkit.event.inventory.ClickType;
 
 import java.util.List;
 
-final class BotDuelButton extends Button {
+public class BotDuelButton extends Button {
 
     private final String botName;
 
-    BotDuelButton(String botName) {
+    public BotDuelButton(String botName) {
         this.botName = botName;
     }
 
@@ -27,7 +27,7 @@ final class BotDuelButton extends Button {
     public List<String> getDescription(Player player) {
         return ImmutableList.of(
             "",
-            ChatColor.YELLOW + "Click to duel."
+            ChatColor.YELLOW + "Click to duel"
         );
     }
 
@@ -48,9 +48,12 @@ final class BotDuelButton extends Button {
             player.sendMessage(ChatColor.RED + botName + " is already active or loading.");
             return;
         }
-
         Button.playNeutral(player);
-        BotDuelMenuUtils.openKitSelection(player, botName);
+        if (PotPvPSI.getInstance().getPartyHandler().getParty(player) != null) {
+            player.sendMessage(ChatColor.RED + "You must leave your party to duel " + botName + ".");
+        } else {
+            BotDuelMenuUtils.openKitSelection(player, botName);
+        }
     }
 
 }

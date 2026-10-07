@@ -501,7 +501,8 @@ public final class Match {
                         return;
                     }
 
-                    if (botManager.getList().contains(UUIDUtils.name(player))) {
+                    if (PotPvPSI.getInstance().getPartyHandler().getParty(player) == null
+                        && botManager.isBot(UUIDUtils.name(player))) {
                         botManager.delBot(UUIDUtils.name(player));
                     } else {
                         Player onlinePlayer = Bukkit.getPlayer(player);
@@ -519,7 +520,8 @@ public final class Match {
             ownedByThisMatch |= spectateCache.remove(player, this);
 
             if (onlinePlayer != null && ownedByThisMatch) {
-                if (botManager.getList().contains(UUIDUtils.name(player))) {
+                if (PotPvPSI.getInstance().getPartyHandler().getParty(player) == null
+                    && botManager.isBot(UUIDUtils.name(player))) {
                     botManager.delBot(UUIDUtils.name(player));
                 } else {
                     lobbyHandler.returnToLobby(onlinePlayer);

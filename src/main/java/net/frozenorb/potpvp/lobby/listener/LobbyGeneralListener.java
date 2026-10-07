@@ -1,6 +1,8 @@
 package net.frozenorb.potpvp.lobby.listener;
 
 import net.frozenorb.potpvp.PotPvPSI;
+import net.frozenorb.potpvp.bot.BotPendingData;
+import net.frozenorb.potpvp.bot.BotPendingType;
 import org.bukkit.GameMode;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -47,7 +49,8 @@ public final class LobbyGeneralListener implements Listener {
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        if (PotPvPSI.getInstance().getBotPendingManager().getPendingBot().get(player.getName()) == null) {
+        BotPendingData pending = PotPvPSI.getInstance().getBotPendingManager().getPending(player.getName());
+        if (pending == null || pending.pendingType == BotPendingType.JOIN_PARTY) {
             lobbyHandler.returnToLobby(player);
         }
     }

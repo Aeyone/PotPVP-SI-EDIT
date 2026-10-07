@@ -8,6 +8,7 @@ import net.frozenorb.potpvp.party.command.PartyFfaCommand;
 import net.frozenorb.potpvp.party.command.PartyInfoCommand;
 import net.frozenorb.potpvp.party.command.PartyLeaveCommand;
 import net.frozenorb.potpvp.party.command.PartyTeamSplitCommand;
+import net.frozenorb.potpvp.party.menu.PartyInviteMenu;
 import net.frozenorb.potpvp.party.menu.RosterMenu;
 import net.frozenorb.potpvp.party.menu.otherparties.OtherPartiesMenu;
 import net.frozenorb.potpvp.util.ItemListener;
@@ -46,7 +47,11 @@ public final class PartyItemListener extends ItemListener {
 
             if (party != null && PartyItems.icon(party).isSimilar(event.getItem())) {
                 event.setCancelled(true);
-                PartyInfoCommand.partyInfo(player, player);
+                if (party.isLeader(player.getUniqueId())) {
+                    new PartyInviteMenu(party).openMenu(player);
+                } else {
+                    PartyInfoCommand.partyInfo(player, player);
+                }
             }
 
             canUseButton.put(player.getUniqueId(), System.currentTimeMillis() + 500);

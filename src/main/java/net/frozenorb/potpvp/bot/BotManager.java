@@ -143,9 +143,16 @@ public class BotManager {
     }
 
     private void scheduleJoinTimeout(String name) {
+        Map<String, Object> settings = botSettings.get(name);
         Bukkit.getScheduler().runTaskLater(PotPvPSI.getInstance(), () -> {
-            if (isBot(name) && Bukkit.getPlayer(name) == null) {
-                delBot(name);
+            if (botSettings.get(name) == settings && isBot(name) && Bukkit.getPlayerExact(name) == null) {
+                BotPendingManager pendingManager = PotPvPSI.getInstance().getBotPendingManager();
+                BotPendingData pending = pendingManager.getPending(name);
+                if (pending != null && pending.pendingType == BotPendingType.JOIN_PARTY) {
+                    pendingManager.cancelPartyJoin(name, pending, name + " did not connect in time. Please try again.");
+                } else {
+                    delBot(name);
+                }
             }
         }, 20L * 5);
     }

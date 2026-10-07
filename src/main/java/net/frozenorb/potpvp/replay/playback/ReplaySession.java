@@ -198,18 +198,18 @@ public final class ReplaySession {
         lines.add(PotPvPSI.getInstance().getDominantColor() + "&lWatching Replay");
         lines.add("&b" + matchType + " " + recording.metadata.kitName);
         lines.add(" ");
-        for (ReplayParticipant p : recording.metadata.participants) {
-            if (lines.size() >= 8) break;
-            if (lines.size() > 3) lines.add("         &fVS");
+        if (Objects.equals(matchType, "1v1")) {
+            for (ReplayParticipant p : recording.metadata.participants) {
+                if (lines.size() >= 8) break;
+                if (lines.size() > 3) lines.add("         &fVS");
 
-            double hearts = Math.round(scene.health(p.entityId)) / 2D;
-            String color = hearts > 8 ? "&a" : hearts > 6 ? "&e" : hearts > 4 ? "&6" : hearts > 1 ? "&c" : "&4";
-            String text = color + String.format(Locale.ROOT, "%.1f", hearts) + " \u2764";
-            lines.add("&e" + p.name + " " + text);
-
-            // (p.team % 2 == 0 ? "&d" : "&b")
+                double hearts = Math.round(scene.health(p.entityId)) / 2D;
+                String color = hearts > 8 ? "&a" : hearts > 6 ? "&e" : hearts > 4 ? "&6" : hearts > 1 ? "&c" : "&4";
+                String text = color + String.format(Locale.ROOT, "%.1f", hearts) + " \u2764";
+                lines.add("&e" + p.name + " " + text);
+            }
+            lines.add("  ");
         }
-        lines.add("  ");
         lines.add(PotPvPSI.getInstance().getDominantColor() + "&lDuration: &f" + time(Math.min(clock.getPlayhead(), recording.metadata.durationTicks)) + "/" + time(recording.metadata.durationTicks));
         lines.add("&7Speed: &f" + (clock.getSpeed() == 1 ? "1" : clock.getSpeed()) + "x");
         if (clock.getState() == ReplayClock.State.PAUSED) lines.add("&ePAUSED");
@@ -229,8 +229,11 @@ public final class ReplaySession {
 
         Map<Integer, String> lines = new HashMap<>();
         int[] rows = {5, 5};
-
-        lines.put(3, "&d&lPlayer One"); lines.put(43, "&b&lPlayer Two");
+        if (Objects.equals(matchType, "1v1")) {
+            lines.put(3, "&d&lPlayer One"); lines.put(43, "&b&lPlayer Two");
+        } else {
+            lines.put(3, "&d&lTeam One"); lines.put(43, "&b&lTeam Two");
+        }
         for (ReplayParticipant p : recording.metadata.participants) {
             int team = p.team % 2, column = team * 40;
             String color = team == 0 ? "&d" : "&b";
@@ -238,7 +241,9 @@ public final class ReplaySession {
             if (row >= 18) continue;
             String[] values = stats.get(p.uuid.toString());
             lines.put(column + row, color + p.name + (values == null ? "" : " &7(" + values[2] + "ms)"));
-            if (values != null && !values[1].equals("-1")) lines.put(column + 7, "&7Accuracy: " + getAccuracyColor(Integer.parseInt(values[1])) + values[1] + "%");
+            if (Objects.equals(matchType, "1v1") && values != null && !values[1].equals("-1")) {
+                lines.put(column + 7, "&7Accuracy: " + getAccuracyColor(Integer.parseInt(values[1])) + values[1] + "%");
+            }
         }
         tabLines = Collections.unmodifiableMap(lines);
     }
