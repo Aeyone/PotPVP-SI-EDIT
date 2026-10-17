@@ -36,7 +36,7 @@ final class MultiplexingScoreGetter implements ScoreGetter {
         net.frozenorb.potpvp.replay.ReplayService replay = PotPvPSI.getInstance().getReplayService();
         if (replay != null && replay.busy(player.getUniqueId())) {
             for (String line : replay.playback().scores(player.getUniqueId())) scores.add(line);
-            addSeparators(scores);
+//            addSeparators(scores);
             return;
         }
         MatchHandler matchHandler = PotPvPSI.getInstance().getMatchHandler();
@@ -56,7 +56,7 @@ final class MultiplexingScoreGetter implements ScoreGetter {
             }
         }
 
-        addSeparators(scores);
+//        addSeparators(scores);
     }
 
     private static void addSeparators(LinkedList<String> scores) {

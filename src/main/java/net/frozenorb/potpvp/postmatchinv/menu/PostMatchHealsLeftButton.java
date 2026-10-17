@@ -31,15 +31,15 @@ final class PostMatchHealsLeftButton extends Button {
 
     @Override
     public String getName(Player player) {
-        return ChatColor.GREEN.toString() + healsRemaining + " " + (healsRemaining == 1 ? healingMethod.getLongSingular() : healingMethod.getLongPlural());
+        return ChatColor.DARK_AQUA.toString() + healsRemaining + " " + (healsRemaining == 1 ? healingMethod.getLongSingular() : healingMethod.getLongPlural());
     }
 
     @Override
     public List<String> getDescription(Player player) {
         List<String> list = new ArrayList<>();
-        list.add(ChatColor.YELLOW + UUIDUtils.name(this.player) + " had " + healsRemaining + " " + (healsRemaining == 1 ? healingMethod.getLongSingular() : healingMethod.getLongPlural()) + " left.");
+        list.add(ChatColor.WHITE + UUIDUtils.name(this.player) + " had " + ChatColor.AQUA + healsRemaining + ChatColor.WHITE + " " + (healsRemaining == 1 ? healingMethod.getLongSingular() : healingMethod.getLongPlural()) + " left.");
         if (healingMethod == HealingMethod.POTIONS) {
-            list.add(ChatColor.YELLOW + UUIDUtils.name(this.player) + " missed " + missedHeals + " health potion" + (missedHeals == 1 ? "." : "s."));
+            list.add(ChatColor.WHITE + UUIDUtils.name(this.player) + " missed " + ChatColor.AQUA + missedHeals + ChatColor.WHITE + " health potion" + (missedHeals == 1 ? "." : "s."));
         }
         return list;
     }

@@ -15,6 +15,7 @@ import java.util.function.BiConsumer;
 import net.frozenorb.potpvp.pvpclasses.pvpclasses.ArcherClass;
 import net.frozenorb.potpvp.pvpclasses.pvpclasses.BardClass;
 import net.frozenorb.qlib.scoreboard.ScoreFunction;
+import net.frozenorb.qlib.util.*;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -28,11 +29,10 @@ import net.frozenorb.potpvp.match.MatchHandler;
 import net.frozenorb.potpvp.match.MatchState;
 import net.frozenorb.potpvp.match.MatchTeam;
 import net.frozenorb.qlib.autoreboot.AutoRebootHandler;
-import net.frozenorb.qlib.util.LinkedList;
-import net.frozenorb.qlib.util.PlayerUtils;
-import net.frozenorb.qlib.util.TimeUtils;
-import net.frozenorb.qlib.util.UUIDUtils;
 import net.frozenorb.qlib.uuid.FrozenUUIDCache;
+import org.bukkit.entity.Weather;
+
+import static org.bukkit.ChatColor.*;
 
 // the list here must be viewed as rendered javadoc to make sense. In IntelliJ, click on
 // 'MatchScoreGetter' and press Control+Q
@@ -101,7 +101,7 @@ final class MatchScoreGetter implements BiConsumer<Player, LinkedList<String>> {
         // they're not in a match
         if (match == null) {
             if (followingOpt.isPresent()) {
-                scores.add("&6Following: *&f" + UUIDUtils.name(followingOpt.get()));
+                scores.add(PotPvPSI.getInstance().dominantColor + "Following: " + AQUA + UUIDUtils.name(followingOpt.get()));
             }
 
             if (AutoRebootHandler.isRebooting()) {
@@ -116,10 +116,9 @@ final class MatchScoreGetter implements BiConsumer<Player, LinkedList<String>> {
         }
 
         boolean participant = match.getTeam(player.getUniqueId()) != null;
-        boolean renderPing = false;
 
         if (participant) {
-            renderPing = renderParticipantLines(scores, match, player);
+            renderParticipantLines(scores, match, player);
         } else {
             MatchTeam previousTeam = match.getPreviousTeam(player.getUniqueId());
             renderSpectatorLines(scores, match, previousTeam);
@@ -127,16 +126,13 @@ final class MatchScoreGetter implements BiConsumer<Player, LinkedList<String>> {
 
         renderMetaLines(scores, match, participant);
 
-        if (renderPing) {
-            renderPingLines(scores, match, player);
-        }
 
         // this definitely can be a .ifPresent, however creating the new lambda that often
         // was causing some performance issues, so we do this less pretty (but more efficent)
         // check (we can't define the lambda up top and reference because we reference the
         // scores variable)
         if (followingOpt.isPresent()) {
-            scores.add("&6Following: *&f" + UUIDUtils.name(followingOpt.get()));
+            scores.add(PotPvPSI.getInstance().dominantColor + "Following: *&f" + UUIDUtils.name(followingOpt.get()));
         }
 
         if (AutoRebootHandler.isRebooting()) {
@@ -149,18 +145,19 @@ final class MatchScoreGetter implements BiConsumer<Player, LinkedList<String>> {
         }
     }
 
-    private boolean renderParticipantLines(List<String> scores, Match match, Player player) {
+    private void renderParticipantLines(List<String> scores, Match match, Player player) {
         List<MatchTeam> teams = match.getTeams();
 
         // only render scoreboard if we have two teams
         if (teams.size() != 2) {
-            return false;
+            scores.add(AQUA + "FFA " + match.getKitType().getDisplayName());
+            return ;
         }
 
         // this method won't be called if the player isn't a participant
         MatchTeam ourTeam = match.getTeam(player.getUniqueId());
         if (ourTeam == null) {
-            return false;
+            return ;
         }
 
         MatchTeam otherTeam = teams.get(0) == ourTeam ? teams.get(1) : teams.get(0);
@@ -170,8 +167,11 @@ final class MatchScoreGetter implements BiConsumer<Player, LinkedList<String>> {
         int ourTeamSize = ourTeam.getAllMembers().size();
         int otherTeamSize = otherTeam.getAllMembers().size();
 
+        scores.add(AQUA.toString() + ourTeamSize + "v" + otherTeamSize + " " + match.getKitType().getDisplayName());
+        scores.add("");
+
         if (ourTeamSize == 1 && otherTeamSize == 1) {
-            render1v1MatchLines(scores, otherTeam);
+            render1v1MatchLines(scores, ourTeam, otherTeam);
         } else if (ourTeamSize <= 2 && otherTeamSize <= 2) {
             render2v2MatchLines(scores, ourTeam, otherTeam, player, match.getKitType().getHealingMethod(), match.getState());
         } else if (ourTeamSize <= 4 && otherTeamSize <= 4) {
@@ -198,11 +198,21 @@ final class MatchScoreGetter implements BiConsumer<Player, LinkedList<String>> {
             scores.add("&b&lBard Energy&7: &c" + bardEnergyScore);
         }
 
-        return false;
     }
 
-    private void render1v1MatchLines(List<String> scores, MatchTeam otherTeam) {
-        scores.add("&c&lOpponent: &f" + FrozenUUIDCache.name(otherTeam.getFirstMember()));
+    private void render1v1MatchLines(List<String> scores, MatchTeam ourTeam, MatchTeam otherTeam) {
+        UUID player = ourTeam.getFirstMember();
+        UUID otherPlayer = otherTeam.getFirstMember();
+        scores.add(GREEN + BOLD.toString() + FrozenUUIDCache.name(player) + GRAY + " (" + getPingDisplay(player) + ")");
+        scores.add(YELLOW + BOLD.toString() + "      VS");
+        scores.add(RED + BOLD.toString() + FrozenUUIDCache.name(otherPlayer) + GRAY + " (" + getPingDisplay(otherPlayer) + ")");
+        scores.add("");
+    }
+
+    private static String getPingDisplay(UUID playerUuid) {
+        Player player = Bukkit.getPlayer(playerUuid);
+        // Match teams retain disconnected members while the scoreboard keeps refreshing.
+        return player == null || !player.isOnline() ? "Offline" : PlayerUtils.getPing(player) + "ms";
     }
 
     private void render2v2MatchLines(List<String> scores, MatchTeam ourTeam, MatchTeam otherTeam, Player player, HealingMethod healingMethod, MatchState matchState) {
@@ -357,25 +367,6 @@ final class MatchScoreGetter implements BiConsumer<Player, LinkedList<String>> {
         scores.add(PotPvPSI.getInstance().getDominantColor() + (participant ? "&l" : "") + "Duration: &f" + formattedDuration);
     }
 
-    private void renderPingLines(List<String> scores, Match match, Player ourPlayer) {
-        if (Boolean.TRUE) return;
-        List<MatchTeam> teams = match.getTeams();
-        if (teams.size() == 2) {
-            MatchTeam firstTeam = teams.get(0);
-            MatchTeam secondTeam = teams.get(1);
-
-            Set<UUID> firstTeamPlayers = firstTeam.getAllMembers();
-            Set<UUID> secondTeamPlayers = secondTeam.getAllMembers();
-
-            if (firstTeamPlayers.size() == 1 && secondTeamPlayers.size() == 1) {
-                scores.add("&7&b&4"); // spaceer
-                scores.add("&6Your Ping: &f" + PlayerUtils.getPing(ourPlayer));
-                Player otherPlayer = Bukkit.getPlayer(match.getTeam(ourPlayer.getUniqueId()) == firstTeam ? secondTeam.getFirstMember() : firstTeam.getFirstMember());
-                if (otherPlayer == null) return;
-                scores.add("&6Their Ping: &f" + PlayerUtils.getPing(otherPlayer));
-            }
-        }
-    }
 
     /* Returns the names of all alive players, colored + indented, followed
        by the names of all dead players, colored + indented. */

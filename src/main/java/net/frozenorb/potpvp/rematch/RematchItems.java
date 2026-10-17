@@ -7,11 +7,7 @@ import org.bukkit.inventory.ItemStack;
 
 import lombok.experimental.UtilityClass;
 
-import static net.frozenorb.potpvp.PotPvPLang.LEFT_ARROW;
-import static net.frozenorb.potpvp.PotPvPLang.RIGHT_ARROW;
-import static org.bukkit.ChatColor.BOLD;
-import static org.bukkit.ChatColor.DARK_PURPLE;
-import static org.bukkit.ChatColor.GREEN;
+import static org.bukkit.ChatColor.*;
 
 @UtilityClass
 public final class RematchItems {
@@ -21,9 +17,9 @@ public final class RematchItems {
     public static final ItemStack ACCEPT_REMATCH_ITEM = new ItemStack(Material.EMERALD);
 
     static {
-        ItemUtils.setDisplayName(REQUEST_REMATCH_ITEM, LEFT_ARROW + DARK_PURPLE.toString() + BOLD + "Request Rematch" + RIGHT_ARROW);
-        ItemUtils.setDisplayName(SENT_REMATCH_ITEM, LEFT_ARROW + GREEN.toString() + BOLD + "Sent Rematch" + RIGHT_ARROW);
-        ItemUtils.setDisplayName(ACCEPT_REMATCH_ITEM, LEFT_ARROW + GREEN.toString() + BOLD + "Accept Rematch" + RIGHT_ARROW);
+        ItemUtils.setDisplayName(REQUEST_REMATCH_ITEM, DARK_PURPLE.toString() + "Request Rematch");
+        ItemUtils.setDisplayName(SENT_REMATCH_ITEM, GREEN.toString() + "Sent Rematch");
+        ItemUtils.setDisplayName(ACCEPT_REMATCH_ITEM, GREEN.toString() + "Accept Rematch");
     }
 
 }

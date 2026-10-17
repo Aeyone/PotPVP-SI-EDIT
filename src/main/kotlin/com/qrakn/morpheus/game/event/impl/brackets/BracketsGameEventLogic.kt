@@ -6,6 +6,7 @@ import com.qrakn.morpheus.game.bukkit.event.PlayerGameInteractionEvent
 import com.qrakn.morpheus.game.util.GameEventCountdown
 import com.qrakn.morpheus.game.util.team.GameTeam
 import com.qrakn.morpheus.game.util.team.GameTeamEventLogic
+import net.frozenorb.potpvp.PotPvPSI
 import org.apache.commons.lang.StringUtils
 import org.bukkit.Bukkit
 import org.bukkit.ChatColor
@@ -51,11 +52,11 @@ open class BracketsGameEventLogic(val game: Game) : GameTeamEventLogic(game) {
         for (player in Bukkit.getOnlinePlayers()) {
             player.sendMessage(arrayOf("",
                     ChatColor.GRAY.toString() + "███████",
-                    ChatColor.GRAY.toString() + "█" + ChatColor.GOLD + "█████" + ChatColor.GRAY + "█" + " " + ChatColor.GOLD + "[${game.event.getName()} Event Winner]",
-                    ChatColor.GRAY.toString() + "█" + ChatColor.GOLD + "█" + ChatColor.GRAY + "█████" + " ",
-                    ChatColor.GRAY.toString() + "█" + ChatColor.GOLD + "████" + ChatColor.GRAY + "██" + " " + winner.getName() + ChatColor.GRAY + " has won the event!",
-                    ChatColor.GRAY.toString() + "█" + ChatColor.GOLD + "█" + ChatColor.GRAY + "█████" + " " + ChatColor.GRAY + ChatColor.ITALIC + "Opponents defeated: " + (getRound()?.minus(1)),
-                    ChatColor.GRAY.toString() + "█" + ChatColor.GOLD + "█████" + ChatColor.GRAY + "█" + " " + ChatColor.GRAY + ChatColor.ITALIC + "Event Type: (" + StringUtils.join(game.parameters.map { it.getDisplayName() }, ", ") + ")",
+                    ChatColor.GRAY.toString() + "█" + PotPvPSI.getInstance().dominantColor + "█████" + ChatColor.GRAY + "█" + " " + PotPvPSI.getInstance().dominantColor + "[${game.event.getName()} Event Winner]",
+                    ChatColor.GRAY.toString() + "█" + PotPvPSI.getInstance().dominantColor + "█" + ChatColor.GRAY + "█████" + " ",
+                    ChatColor.GRAY.toString() + "█" + PotPvPSI.getInstance().dominantColor + "████" + ChatColor.GRAY + "██" + " " + winner.getName() + ChatColor.GRAY + " has won the event!",
+                    ChatColor.GRAY.toString() + "█" + PotPvPSI.getInstance().dominantColor + "█" + ChatColor.GRAY + "█████" + " " + ChatColor.GRAY + ChatColor.ITALIC + "Opponents defeated: " + (getRound()?.minus(1)),
+                    ChatColor.GRAY.toString() + "█" + PotPvPSI.getInstance().dominantColor + "█████" + ChatColor.GRAY + "█" + " " + ChatColor.GRAY + ChatColor.ITALIC + "Event Type: (" + StringUtils.join(game.parameters.map { it.getDisplayName() }, ", ") + ")",
                     ChatColor.GRAY.toString() + "███████",
                     "")
             )

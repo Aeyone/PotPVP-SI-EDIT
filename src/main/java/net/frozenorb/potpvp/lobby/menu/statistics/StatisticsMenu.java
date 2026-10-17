@@ -23,7 +23,6 @@ import net.frozenorb.qlib.util.ItemBuilder;
 
 public final class StatisticsMenu extends Menu {
 
-    private static final Button BLACK_PANE = Button.fromItem(ItemBuilder.of(Material.STAINED_GLASS_PANE).data(DyeColor.BLACK.getData()).name(" ").build());
     private UUID target;
     private String targetName;
     private java.util.function.Consumer<Player> returnMenu;
@@ -40,6 +39,7 @@ public final class StatisticsMenu extends Menu {
     private StatisticsMenu(UUID target, String targetName, boolean loadIfMissing) {
         this.targetName = targetName;
         setAutoUpdate(true);
+        setPlaceholder(true);
         this.StatisticsMenuInit(target, loadIfMissing);
     }
 
@@ -83,10 +83,6 @@ public final class StatisticsMenu extends Menu {
                 y++;
                 x = 3;
             }
-        }
-
-        for (int i = 0; i < 45; i++) {
-            buttons.putIfAbsent(i, BLACK_PANE);
         }
 
         return buttons;

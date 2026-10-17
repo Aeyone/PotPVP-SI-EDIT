@@ -11,10 +11,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
 
-import static net.frozenorb.potpvp.PotPvPLang.LEFT_ARROW;
-import static net.frozenorb.potpvp.PotPvPLang.RIGHT_ARROW;
-import static org.bukkit.ChatColor.BOLD;
-import static org.bukkit.ChatColor.GOLD;
+import static org.bukkit.ChatColor.*;
 
 @UtilityClass
 public final class EventItems {
@@ -23,7 +20,7 @@ public final class EventItems {
         List<Game> game = GameQueue.INSTANCE.getCurrentGames();
 
         if (game.size() > 0) {
-            return ItemBuilder.of(Material.EMERALD_BLOCK).name(LEFT_ARROW + GOLD + BOLD + "Join An Event" + RIGHT_ARROW).build();
+            return ItemBuilder.of(Material.EMERALD_BLOCK).name( GOLD + "Join An Event").build();
         }
 
         return null;

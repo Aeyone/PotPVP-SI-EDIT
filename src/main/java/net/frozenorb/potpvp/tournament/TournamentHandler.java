@@ -8,7 +8,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.scheduler.BukkitRunnable;
 
@@ -28,10 +27,12 @@ import net.frozenorb.qlib.qLib;
 import net.frozenorb.qlib.command.Command;
 import net.frozenorb.qlib.command.FrozenCommandHandler;
 import net.frozenorb.qlib.command.Param;
-import net.frozenorb.qlib.event.HalfHourEvent;
 import net.frozenorb.qlib.util.UUIDUtils;
 
 public class TournamentHandler implements Listener {
+
+    private static final long AUTO_TOURNAMENT_INTERVAL_TICKS = 2L * 60 * 60 * 20;
+    private static final long ANNOUNCEMENT_INTERVAL_TICKS = 60L * 20;
 
     @Getter @Setter private Tournament tournament = null;
     private static TournamentHandler instance;
@@ -45,6 +46,8 @@ public class TournamentHandler implements Listener {
         }, 20L, 20L);
 
         populateTournamentStatuses();
+        Bukkit.getScheduler().runTaskTimer(PotPvPSI.getInstance(), this::createAutomaticTournament,
+            AUTO_TOURNAMENT_INTERVAL_TICKS, AUTO_TOURNAMENT_INTERVAL_TICKS);
     }
 
     public boolean isInTournament(Party party) {
@@ -77,23 +80,10 @@ public class TournamentHandler implements Listener {
             return;
         }
 
-        Bukkit.broadcastMessage("");
-        Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', "&7A &6&ltournament&7 has started. Type &6/join&7 to play. (0/" + (teamSize < 3 ? teamSize * requiredTeams : requiredTeams) + ")"));
-        Bukkit.broadcastMessage("");
-
         Tournament tournament;
         instance.setTournament(tournament = new Tournament(type, teamSize, requiredTeams));
-
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                if (instance.getTournament() == tournament) {
-                    tournament.broadcastJoinMessage();
-                } else {
-                    cancel();
-                }
-            }
-        }.runTaskTimer(PotPvPSI.getInstance(), 60 * 20, 60 * 20);
+        tournament.broadcastJoinMessage();
+        scheduleAnnouncements(tournament);
     }
 
     @Command(names = { "tournament join", "join", "jointournament" }, permission = "")
@@ -200,7 +190,7 @@ public class TournamentHandler implements Listener {
         }
 
         Bukkit.broadcastMessage("");
-        Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', "&7The &6&ltournament&7 was &ccancelled."));
+        Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', "&7The "+ PotPvPSI.getInstance().dominantColor +"&ltournament&7 was &ccancelled."));
         Bukkit.broadcastMessage("");
         instance.setTournament(null);
     }
@@ -236,8 +226,7 @@ public class TournamentHandler implements Listener {
         allStatuses.add(new TournamentStatus(800, ImmutableList.of(1), ImmutableList.of(128), ImmutableList.of(KitType.byId("NODEBUFF"))));
     }
 
-    @EventHandler
-    public void onHalfHour(HalfHourEvent event) {
+    private void createAutomaticTournament() {
         if (instance.getTournament() != null) return; // already a tournament in progress
 
         TournamentStatus status = TournamentStatus.forPlayerCount(Bukkit.getOnlinePlayers().size());
@@ -255,6 +244,10 @@ public class TournamentHandler implements Listener {
             }
         }, 3 * 20 * 60);
 
+        scheduleAnnouncements(tournament);
+    }
+
+    private static void scheduleAnnouncements(Tournament tournament) {
         new BukkitRunnable() {
             @Override
             public void run() {
@@ -264,7 +257,7 @@ public class TournamentHandler implements Listener {
                     cancel();
                 }
             }
-        }.runTaskTimer(PotPvPSI.getInstance(), 60 * 20, 60 * 20);
+        }.runTaskTimer(PotPvPSI.getInstance(), ANNOUNCEMENT_INTERVAL_TICKS, ANNOUNCEMENT_INTERVAL_TICKS);
     }
 
     @Getter

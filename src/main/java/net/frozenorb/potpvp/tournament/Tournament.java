@@ -97,13 +97,13 @@ public class Tournament {
         if (activeParties.size() == 1) {
             Party party = activeParties.get(0);
             if (party.getMembers().size() == 1) {
-                repeatMessage(ChatColor.translateAlternateColorCodes('&', "&6&l" + PatchedPlayerUtils.getFormattedName(party.getLeader()) + " &7won the tournament!"), 4, 2);
+                repeatMessage(ChatColor.translateAlternateColorCodes('&', "&3&l" + PatchedPlayerUtils.getFormattedName(party.getLeader()) + " &7won the tournament!"), 4, 2);
             } else if (party.getMembers().size() == 2) {
                 Iterator<UUID> membersIterator = party.getMembers().iterator();
                 UUID[] members = new UUID[] { membersIterator.next(), membersIterator.next() };
-                repeatMessage(ChatColor.translateAlternateColorCodes('&', "&6&l" + PatchedPlayerUtils.getFormattedName(members[0]) + " &7and &6&l" + PatchedPlayerUtils.getFormattedName(members[1]) + " &7won the tournament!"), 4, 2);
+                repeatMessage(ChatColor.translateAlternateColorCodes('&', "&3&l" + PatchedPlayerUtils.getFormattedName(members[0]) + " &7and &3&l" + PatchedPlayerUtils.getFormattedName(members[1]) + " &7won the tournament!"), 4, 2);
             } else {
-                repeatMessage(ChatColor.translateAlternateColorCodes('&', "&6&l" + PatchedPlayerUtils.getFormattedName(party.getLeader()) + "&7's team won the tournament!"), 4, 2);
+                repeatMessage(ChatColor.translateAlternateColorCodes('&', "&3&l" + PatchedPlayerUtils.getFormattedName(party.getLeader()) + "&7's team won the tournament!"), 4, 2);
             }
 
             activeParties.clear();
@@ -123,9 +123,9 @@ public class Tournament {
             case 2:
             case 1:
                 if (currentRound == 0) {
-                    Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', "&7The &6&ltournament &7will begin in &6" + beginNextRoundIn + " &7second" + (beginNextRoundIn == 1 ? "" : "s") + "."));
+                    Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', "&7The &3&ltournament &7will begin in &3" + beginNextRoundIn + " &7second" + (beginNextRoundIn == 1 ? "" : "s") + "."));
                 } else {
-                    Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', "&6&lRound " + (currentRound + 1) + " &7will begin in &6" + beginNextRoundIn + " &7second" + (beginNextRoundIn == 1 ? "" : "s") + "."));
+                    Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', "&3&lRound " + (currentRound + 1) + " &7will begin in &3" + beginNextRoundIn + " &7second" + (beginNextRoundIn == 1 ? "" : "s") + "."));
                 }
             }
 
@@ -197,8 +197,8 @@ public class Tournament {
         beginNextRoundIn = 31;
         // Next round has begun...
 
-        Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', "&6&lRound " + ++currentRound + " &7has begun. Good luck!"));
-        Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', "&7Use &6/status &7to see who is fighting."));
+        Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', "&3&lRound " + ++currentRound + " &7has begun. Good luck!"));
+        Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', "&7Use &3/status &7to see who is fighting."));
 
         List<Party> oldPartyList = Lists.newArrayList(activeParties);
         // Collections.shuffle(oldPartyList);
@@ -250,11 +250,42 @@ public class Tournament {
 
         int multiplier = teamSize < 3 ? teamSize : 1;
 
-        if (this.getCurrentRound() != -1 || Bukkit.getOnlinePlayers().size() == 0) return;
+        if (stage == TournamentStage.FINISHED || Bukkit.getOnlinePlayers().isEmpty()) return;
 
-        Bukkit.broadcastMessage("");
-        Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', "&7A &6&ltournament&7 has started. Type &6/join&7 to play. (" + (this.activeParties.size() * multiplier) + "/" + (requiredTeams * multiplier) + ")"));
-        Bukkit.broadcastMessage("");
+        String statusLine;
+        String actionLine;
+        if (currentRound == -1) {
+            statusLine = ChatColor.GRAY + "Waiting for players...";
+            actionLine = ChatColor.GRAY + "Type " + ChatColor.GREEN + "/join" + ChatColor.GRAY + " to join the tournament.";
+        } else {
+            if (currentRound == 0 || stage == TournamentStage.COUNTDOWN) {
+                statusLine = ChatColor.GRAY + (currentRound == 0 ? "Starts in " : "Next round in ")
+                    + ChatColor.AQUA + beginNextRoundIn + " seconds";
+            } else {
+                statusLine = ChatColor.GRAY + "Round " + ChatColor.AQUA + currentRound + ChatColor.GRAY + " is in progress.";
+            }
+            actionLine = ChatColor.GRAY + "Type " + ChatColor.GREEN + "/status" + ChatColor.GRAY + " to view the tournament.";
+        }
+
+        String color = PotPvPSI.getInstance().dominantColor.toString();
+        String[] lines = {
+            "",
+            ChatColor.GRAY + "███████",
+            ChatColor.GRAY + "█" + color + "█████" + ChatColor.GRAY + "█ " + color + "[Tournament Event]",
+            ChatColor.GRAY + "█" + color + "█" + ChatColor.GRAY + "█████ " + statusLine,
+            ChatColor.GRAY + "█" + color + "████" + ChatColor.GRAY + "██ " + ChatColor.GRAY
+                + (teamSize < 3 ? "Players: " : "Teams: ") + ChatColor.AQUA
+                + (activeParties.size() * multiplier) + "/" + (requiredTeams * multiplier),
+            ChatColor.GRAY + "█" + color + "█" + ChatColor.GRAY + "█████ " + actionLine,
+            ChatColor.GRAY + "█" + color + "█████" + ChatColor.GRAY + "█ " + ChatColor.GRAY + ChatColor.ITALIC
+                + "Event Type: (" + type.getDisplayName() + ChatColor.GRAY + ChatColor.ITALIC
+                + ", " + teamSize + "v" + teamSize + ")",
+            ChatColor.GRAY + "███████",
+            ""
+        };
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            player.sendMessage(lines);
+        }
     }
 
     private void broadcastJoinMessage(Party joiningParty) {
@@ -262,31 +293,31 @@ public class Tournament {
             // donor join
             FancyMessage message;
             if (joiningParty.getMembers().size() == 1) {
-                message = new FancyMessage(ChatColor.translateAlternateColorCodes('&', "&6&lDONOR ONLY &7- " + PatchedPlayerUtils.getFormattedName(joiningParty.getLeader()) + "&7 &7has &7joined &7the &6tournament&7. &7(" + activeParties.size() + "/" + requiredPartiesToStart + "&7)"));
+                message = new FancyMessage(ChatColor.translateAlternateColorCodes('&', "&3&lDONOR ONLY &7- " + PatchedPlayerUtils.getFormattedName(joiningParty.getLeader()) + "&7 &7has &7joined &7the &3tournament&7. &7(" + activeParties.size() + "/" + requiredPartiesToStart + "&7)"));
             } else if (joiningParty.getMembers().size() == 2) {
                 Iterator<UUID> membersIterator = joiningParty.getMembers().iterator();
-                message = new FancyMessage(ChatColor.translateAlternateColorCodes('&', "&6&lDONOR ONLY &7- " + PatchedPlayerUtils.getFormattedName(membersIterator.next()) + "&7 &7and &6" + PatchedPlayerUtils.getFormattedName(membersIterator.next()) + "&7 have joined the &6tournament&7. &7(" + activeParties.size() * 2 + "/" + requiredPartiesToStart * 2 + "&7)"));
+                message = new FancyMessage(ChatColor.translateAlternateColorCodes('&', "&3&lDONOR ONLY &7- " + PatchedPlayerUtils.getFormattedName(membersIterator.next()) + "&7 &7and &3" + PatchedPlayerUtils.getFormattedName(membersIterator.next()) + "&7 have joined the &3tournament&7. &7(" + activeParties.size() * 2 + "/" + requiredPartiesToStart * 2 + "&7)"));
             } else {
-                message = new FancyMessage(ChatColor.translateAlternateColorCodes('&', "&6&lDONOR ONLY &7- " + PatchedPlayerUtils.getFormattedName(joiningParty.getLeader()) + "&7's team has joined the &6tournament&7. &7(" + activeParties.size() + "/" + requiredPartiesToStart + "&7)"));
+                message = new FancyMessage(ChatColor.translateAlternateColorCodes('&', "&3&lDONOR ONLY &7- " + PatchedPlayerUtils.getFormattedName(joiningParty.getLeader()) + "&7's team has joined the &3tournament&7. &7(" + activeParties.size() + "/" + requiredPartiesToStart + "&7)"));
             }
 
-            message.tooltip(ChatColor.translateAlternateColorCodes('&', "&6Donators &7can join during the tournament countdown. Purchase a rank at &6 " + "www.minehq.com/store" +  " &7."));
+            message.tooltip(ChatColor.translateAlternateColorCodes('&', "&3Donators &7can join during the tournament countdown. Purchase a rank at &3 " + "www.minehq.com/store" +  " &7."));
             Bukkit.getOnlinePlayers().forEach(message::send);
             return;
         }
 
         FancyMessage message;
         if (joiningParty.getMembers().size() == 1) {
-            message = new FancyMessage(ChatColor.translateAlternateColorCodes('&', "&6" + PatchedPlayerUtils.getFormattedName(joiningParty.getLeader()) + "&7 has joined the &6tournament&7. &7(" + activeParties.size() + "/" + requiredPartiesToStart + "&7)"));
+            message = new FancyMessage(ChatColor.translateAlternateColorCodes('&', "&3" + PatchedPlayerUtils.getFormattedName(joiningParty.getLeader()) + "&7 has joined the &3tournament&7. &7(" + activeParties.size() + "/" + requiredPartiesToStart + "&7)"));
         } else if (joiningParty.getMembers().size() == 2) {
             Iterator<UUID> membersIterator = joiningParty.getMembers().iterator();
-            message = new FancyMessage(ChatColor.translateAlternateColorCodes('&', "&6" + PatchedPlayerUtils.getFormattedName(membersIterator.next()) + "&7 and &6" + PatchedPlayerUtils.getFormattedName(membersIterator.next()) + "&7 have joined the &6tournament&7. &7(" + activeParties.size() * 2 + "/" + requiredPartiesToStart * 2 + "&7)"));
+            message = new FancyMessage(ChatColor.translateAlternateColorCodes('&', "&3" + PatchedPlayerUtils.getFormattedName(membersIterator.next()) + "&7 and &3" + PatchedPlayerUtils.getFormattedName(membersIterator.next()) + "&7 have joined the &3tournament&7. &7(" + activeParties.size() * 2 + "/" + requiredPartiesToStart * 2 + "&7)"));
         } else {
-            message = new FancyMessage(ChatColor.translateAlternateColorCodes('&', "&6" + PatchedPlayerUtils.getFormattedName(joiningParty.getLeader()) + "&7's team has joined the &6tournament&7. &7(" + activeParties.size() + "/" + requiredPartiesToStart + "&7)"));
+            message = new FancyMessage(ChatColor.translateAlternateColorCodes('&', "&3" + PatchedPlayerUtils.getFormattedName(joiningParty.getLeader()) + "&7's team has joined the &3tournament&7. &7(" + activeParties.size() + "/" + requiredPartiesToStart + "&7)"));
         }
         
         message.command("/djm");
-        message.tooltip(ChatColor.translateAlternateColorCodes('&', "&6&lCLICK &7to hide this message."));
+        message.tooltip(ChatColor.translateAlternateColorCodes('&', "&3&lCLICK &7to hide this message."));
 
         SettingHandler settingHandler = PotPvPSI.getInstance().getSettingHandler();
 
@@ -301,16 +332,16 @@ public class Tournament {
         FancyMessage message;
         int multiplier = requiredPartySize < 3 ? requiredPartySize : 1;
         if (loserParty.getMembers().size() == 1) {
-            message = new FancyMessage(ChatColor.translateAlternateColorCodes('&', "&6" + PatchedPlayerUtils.getFormattedName(loserParty.getLeader()) + "&7 has been eliminated. &7(" + activeParties.size() * multiplier + "/" + requiredPartiesToStart * multiplier + "&7)"));
+            message = new FancyMessage(ChatColor.translateAlternateColorCodes('&', "&3" + PatchedPlayerUtils.getFormattedName(loserParty.getLeader()) + "&7 has been eliminated. &7(" + activeParties.size() * multiplier + "/" + requiredPartiesToStart * multiplier + "&7)"));
         } else if (loserParty.getMembers().size() == 2) {
             Iterator<UUID> membersIterator = loserParty.getMembers().iterator();
-            message = new FancyMessage(ChatColor.translateAlternateColorCodes('&', "&6" + PatchedPlayerUtils.getFormattedName(membersIterator.next()) + "&7 and &6" + PatchedPlayerUtils.getFormattedName(membersIterator.next()) + " &7were eliminated. &7(" + activeParties.size() * multiplier + "/" + requiredPartiesToStart * multiplier + "&7)"));
+            message = new FancyMessage(ChatColor.translateAlternateColorCodes('&', "&3" + PatchedPlayerUtils.getFormattedName(membersIterator.next()) + "&7 and &3" + PatchedPlayerUtils.getFormattedName(membersIterator.next()) + " &7were eliminated. &7(" + activeParties.size() * multiplier + "/" + requiredPartiesToStart * multiplier + "&7)"));
         } else {
-            message = new FancyMessage(ChatColor.translateAlternateColorCodes('&', "&6" + PatchedPlayerUtils.getFormattedName(loserParty.getLeader()) + "&7's team has been eliminated. &7(" + activeParties.size() * multiplier + "/" + requiredPartiesToStart * multiplier + "&7)"));
+            message = new FancyMessage(ChatColor.translateAlternateColorCodes('&', "&3" + PatchedPlayerUtils.getFormattedName(loserParty.getLeader()) + "&7's team has been eliminated. &7(" + activeParties.size() * multiplier + "/" + requiredPartiesToStart * multiplier + "&7)"));
         }
 
         message.command("/dem");
-        message.tooltip(ChatColor.translateAlternateColorCodes('&', "&6&lCLICK &7to hide this message."));
+        message.tooltip(ChatColor.translateAlternateColorCodes('&', "&3&lCLICK &7to hide this message."));
         SettingHandler settingHandler = PotPvPSI.getInstance().getSettingHandler();
 
 

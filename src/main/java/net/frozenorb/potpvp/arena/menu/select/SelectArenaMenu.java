@@ -53,17 +53,16 @@ public class SelectArenaMenu extends PaginatedMenu {
     @Override
     public Map<Integer, Button> getGlobalButtons(Player player) {
         Map<Integer, Button> buttons = Maps.newHashMap();
-        int idx = 45;
-        buttons.put(idx ++, new ToggleAllButton(allMaps, enabledSchematics));
-        if (kohiStyle.size() > 1) {
-            buttons.put(idx ++, new SelectStyleButton(kohiStyle, enabledSchematics, "Kohi"));
-        }
-        if (potpvpStyle.size() > 1) {
-            buttons.put(idx ++, new SelectStyleButton(potpvpStyle, enabledSchematics, "PotPvP"));
-        }
-        if (practiceStyle.size() > 1) {
-            buttons.put(idx ++, new SelectStyleButton(practiceStyle, enabledSchematics, "Practice"));
-        }
+        buttons.put(45, new ToggleAllButton(allMaps, enabledSchematics));
+//        if (kohiStyle.size() > 1) {
+//            buttons.put(idx ++, new SelectStyleButton(kohiStyle, enabledSchematics, "Kohi"));
+//        }
+//        if (potpvpStyle.size() > 1) {
+//            buttons.put(idx ++, new SelectStyleButton(potpvpStyle, enabledSchematics, "PotPvP"));
+//        }
+//        if (practiceStyle.size() > 1) {
+//            buttons.put(idx ++, new SelectStyleButton(practiceStyle, enabledSchematics, "Practice"));
+//        }
         buttons.put(53, new SendDuelButton(enabledSchematics, mapsCallback));
         return buttons;
     }

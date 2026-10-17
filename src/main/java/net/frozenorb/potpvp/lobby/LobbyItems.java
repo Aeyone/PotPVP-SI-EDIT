@@ -8,8 +8,6 @@ import org.bukkit.inventory.ItemStack;
 
 import lombok.experimental.UtilityClass;
 
-import static net.frozenorb.potpvp.PotPvPLang.LEFT_ARROW;
-import static net.frozenorb.potpvp.PotPvPLang.RIGHT_ARROW;
 import static org.bukkit.ChatColor.*;
 
 @UtilityClass
@@ -22,71 +20,53 @@ public final class LobbyItems {
     public static final ItemStack MANAGE_ITEM = new ItemStack(Material.ANVIL);
     public static final ItemStack UNFOLLOW_ITEM = new ItemStack(Material.INK_SACK, 1, DyeColor.RED.getDyeData());
     public static final ItemStack PLAYER_STATISTICS = new ItemStack(Material.EMERALD, 1, (byte) 3);
-    public static final ItemStack SETTINGS_ITEM = new ItemStack(Material.ITEM_FRAME);
+    public static final ItemStack MENU = new ItemStack(Material.ITEM_FRAME);
     public static final ItemStack FIGHT_WITH_BOT_ITEM = new ItemStack(Material.GOLD_SWORD);
 
     static {
         ItemUtils.setDisplayName(
-            SPECTATE_RANDOM_ITEM, 
-            LEFT_ARROW + 
-            YELLOW + BOLD + "Spectate Random Match" +
-            RIGHT_ARROW
+            SPECTATE_RANDOM_ITEM,
+            YELLOW.toString() + "Spectate Random Match"
         );
 
         ItemUtils.setDisplayName(
-            SPECTATE_MENU_ITEM, 
-            LEFT_ARROW + 
-            GREEN + BOLD + "Spectate Menu" +
-            RIGHT_ARROW
+            SPECTATE_MENU_ITEM,
+            GREEN.toString() + "Spectate Menu"
         );
 
         ItemUtils.setDisplayName(
             ENABLE_SPEC_MODE_ITEM,
-            LEFT_ARROW + 
-            AQUA + BOLD + "Enable Spectator Mode" +
-            RIGHT_ARROW
+            AQUA.toString() + "Enable Spectator Mode"
         );
 
         ItemUtils.setDisplayName(
-            DISABLE_SPEC_MODE_ITEM, 
-            LEFT_ARROW + 
-            AQUA + BOLD + "Disable Spectator Mode" +
-            RIGHT_ARROW
+            DISABLE_SPEC_MODE_ITEM,
+            RED.toString() + "Disable Spectator Mode"
         );
 
         ItemUtils.setDisplayName(
-            MANAGE_ITEM, 
-            LEFT_ARROW + 
-            GRAY + BOLD + "Manage PotPvP" +
-            RIGHT_ARROW
+            MANAGE_ITEM,
+            GRAY.toString() + "Manage"
         );
 
         ItemUtils.setDisplayName(
-            UNFOLLOW_ITEM, 
-            LEFT_ARROW + 
-            RED + BOLD + "Stop Following" +
-            RIGHT_ARROW
+            UNFOLLOW_ITEM,
+            RED.toString() + "Stop Following"
         );
 
         ItemUtils.setDisplayName(
-            PLAYER_STATISTICS, 
-            LEFT_ARROW + 
-            LIGHT_PURPLE + BOLD + "Statistics" +
-            RIGHT_ARROW
+            PLAYER_STATISTICS,
+            LIGHT_PURPLE.toString() + "Statistics"
         );
 
         ItemUtils.setDisplayName(
-            SETTINGS_ITEM,
-            LEFT_ARROW +
-            GOLD + BOLD + "Settings" +
-            RIGHT_ARROW
+            MENU,
+            DARK_AQUA.toString() + "Menu"
         );
 
         ItemUtils.setDisplayName(
             FIGHT_WITH_BOT_ITEM,
-            LEFT_ARROW +
-            YELLOW + BOLD + "Fight With Bot" +
-            RIGHT_ARROW
+            YELLOW.toString() + "Fight With Bot"
         );
     }
 

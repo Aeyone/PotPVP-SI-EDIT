@@ -8,17 +8,15 @@ import org.bukkit.inventory.ItemStack;
 
 import lombok.experimental.UtilityClass;
 
-import static net.frozenorb.potpvp.PotPvPLang.LEFT_ARROW;
-import static net.frozenorb.potpvp.PotPvPLang.RIGHT_ARROW;
 import static org.bukkit.ChatColor.*;
 
 @UtilityClass
 public final class QueueItems {
 
-    public static final ItemStack JOIN_SOLO_UNRANKED_QUEUE_ITEM = new ItemStack(Material.EMPTY_MAP);
+    public static final ItemStack JOIN_SOLO_UNRANKED_QUEUE_ITEM = new ItemStack(Material.IRON_SWORD);
     public static final ItemStack LEAVE_SOLO_UNRANKED_QUEUE_ITEM = new ItemStack(Material.INK_SACK, 1, (byte) DyeColor.RED.getDyeData());
 
-    public static final ItemStack JOIN_SOLO_RANKED_QUEUE_ITEM = new ItemStack(Material.EYE_OF_ENDER);
+    public static final ItemStack JOIN_SOLO_RANKED_QUEUE_ITEM = new ItemStack(Material.DIAMOND_SWORD);
     public static final ItemStack LEAVE_SOLO_RANKED_QUEUE_ITEM = new ItemStack(Material.INK_SACK, 1, (byte) DyeColor.RED.getDyeData());
 
     public static final ItemStack JOIN_PARTY_UNRANKED_QUEUE_ITEM = new ItemStack(Material.IRON_SWORD);
@@ -30,58 +28,38 @@ public final class QueueItems {
     static {
         ItemUtils.setDisplayName(
             JOIN_SOLO_UNRANKED_QUEUE_ITEM, 
-            LEFT_ARROW + 
-            AQUA.toString() + BOLD + "Join " +
-            AQUA.toString() + BOLD + "Unranked " +
-            AQUA.toString() + BOLD + "Queue" +
-            RIGHT_ARROW
+            GRAY.toString() + "Unranked Queue "
         );
         ItemUtils.setDisplayName(
-            LEAVE_SOLO_UNRANKED_QUEUE_ITEM, 
-            LEFT_ARROW + 
-            RED.toString() + BOLD + "Leave Unranked Queue" +
-            RIGHT_ARROW
+            LEAVE_SOLO_UNRANKED_QUEUE_ITEM,
+            RED.toString() + "Leave Unranked Queue"
         );
 
         ItemUtils.setDisplayName(
-            JOIN_SOLO_RANKED_QUEUE_ITEM, 
-            LEFT_ARROW + 
-            GREEN.toString() + BOLD + "Join " + 
-            AQUA.toString() + BOLD + "Ranked " + 
-            GREEN.toString() + BOLD + "Queue" + 
-            RIGHT_ARROW
+            JOIN_SOLO_RANKED_QUEUE_ITEM,
+            AQUA.toString() + "Ranked Queue"
         );
         ItemUtils.setDisplayName(
-            LEAVE_SOLO_RANKED_QUEUE_ITEM, 
-            LEFT_ARROW + 
-            RED.toString() + BOLD + "Leave Ranked Queue" +
-            RIGHT_ARROW
+            LEAVE_SOLO_RANKED_QUEUE_ITEM,
+            RED.toString() + "Leave Ranked Queue"
         );
 
         ItemUtils.setDisplayName(
-            JOIN_PARTY_UNRANKED_QUEUE_ITEM, 
-            LEFT_ARROW + 
-            GREEN.toString() + BOLD + "Join 2v2 Unranked" + 
-            RIGHT_ARROW
+            JOIN_PARTY_UNRANKED_QUEUE_ITEM,
+            GRAY.toString() + "Join 2v2 Unranked"
         );
         ItemUtils.setDisplayName(
-            LEAVE_PARTY_UNRANKED_QUEUE_ITEM, 
-            LEFT_ARROW + 
-            RED.toString() + BOLD + "Leave 2v2 Unranked Queue" + 
-            RIGHT_ARROW
+            LEAVE_PARTY_UNRANKED_QUEUE_ITEM,
+            RED.toString() + "Leave 2v2 Unranked Queue"
         );
 
         ItemUtils.setDisplayName(
-            JOIN_PARTY_RANKED_QUEUE_ITEM, 
-            LEFT_ARROW + 
-            GREEN.toString() + BOLD + "Join 2v2 Ranked" + 
-            RIGHT_ARROW
+            JOIN_PARTY_RANKED_QUEUE_ITEM,
+            AQUA.toString() + "Join 2v2 Ranked"
         );
         ItemUtils.setDisplayName(
-            LEAVE_PARTY_RANKED_QUEUE_ITEM, 
-            LEFT_ARROW + 
-            RED.toString() + BOLD + "Leave 2v2 Ranked Queue" + 
-            RIGHT_ARROW
+            LEAVE_PARTY_RANKED_QUEUE_ITEM,
+            RED.toString() + "Leave 2v2 Ranked Queue"
         );
     }
 }

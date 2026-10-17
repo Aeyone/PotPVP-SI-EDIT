@@ -133,13 +133,8 @@ public final class QueueItemListener extends ItemListener {
                 // clamp value to >= 1 && <= 64
                 Math.max(1, Math.min(64, ranked ? inQueueRanked + inFightsRanked : inQueueUnranked + inFightsUnranked)),
                 ImmutableList.of(
-                    ChatColor.AQUA.toString() + ChatColor.BOLD + (ranked ? ChatColor.UNDERLINE.toString() : "") + "Ranked:",
-                    ChatColor.GREEN + "   In fights: " + ChatColor.WHITE + inFightsRanked,
-                    ChatColor.GREEN + "   In queue: " + ChatColor.WHITE + inQueueRanked,
-                    "",
-                    ChatColor.AQUA.toString() + ChatColor.BOLD + (!ranked ? ChatColor.UNDERLINE.toString() : "") + "Unranked:",
-                    ChatColor.GREEN + "   In fights: " + ChatColor.WHITE + inFightsUnranked,
-                    ChatColor.GREEN + "   In queue: " + ChatColor.WHITE + inQueueUnranked
+                    ChatColor.YELLOW + "Playing: " + ChatColor.AQUA + (inFightsUnranked + inFightsRanked),
+                    ChatColor.YELLOW + "Queued: " + ChatColor.AQUA + (inQueueUnranked + inQueueRanked)
                 )
             );
         };

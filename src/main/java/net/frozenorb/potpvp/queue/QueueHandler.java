@@ -23,14 +23,16 @@ import java.util.concurrent.ThreadLocalRandom;
 
 import lombok.Getter;
 
+import static org.bukkit.ChatColor.*;
+
 public final class QueueHandler {
 
     public static final int RANKED_WINDOW_GROWTH_PER_SECOND = 5;
 
-    private static final String JOIN_SOLO_MESSAGE = ChatColor.GREEN + "You are now queued for %s %s" + ChatColor.GREEN + ".";
-    private static final String LEAVE_SOLO_MESSAGE = ChatColor.GREEN + "You are no longer queued for %s %s" + ChatColor.GREEN + ".";
-    private static final String JOIN_PARTY_MESSAGE = ChatColor.GREEN + "Your party is now queued for %s %s" + ChatColor.GREEN + ".";
-    private static final String LEAVE_PARTY_MESSAGE = ChatColor.GREEN + "Your party is no longer queued for %s %s" + ChatColor.GREEN + ".";
+    private static final String JOIN_SOLO_MESSAGE = YELLOW + "You joined %s %s" + YELLOW + " queue.";
+    private static final String LEAVE_SOLO_MESSAGE = YELLOW + "You left %s %s" + YELLOW + " queue.";
+    private static final String JOIN_PARTY_MESSAGE = YELLOW + "Your party joined %s %s" + YELLOW + " queue.";
+    private static final String LEAVE_PARTY_MESSAGE = YELLOW + "Your party left %s %s" + YELLOW + " queue.";
 
     // we never call .put outside of the constructor so no concurrency is needed
     // (KitType type, boolean ranked) -> MatchQueue
@@ -91,7 +93,7 @@ public final class QueueHandler {
         queue.addToQueue(entry);
         soloQueueCache.put(player.getUniqueId(), entry);
 
-        player.sendMessage(String.format(JOIN_SOLO_MESSAGE, ranked ? "ranked" : "unranked", kitType.getColoredDisplayName()));
+        player.sendMessage(String.format(JOIN_SOLO_MESSAGE, YELLOW + (ranked ? "ranked" : "unranked"), kitType.getColoredDisplayName()));
         InventoryUtils.resetInventoryDelayed(player);
 
         if (target != null) {
@@ -124,7 +126,8 @@ public final class QueueHandler {
         soloQueueCache.remove(player.getUniqueId());
 
         if (!silent) {
-            player.sendMessage(String.format(LEAVE_SOLO_MESSAGE, queue.isRanked() ? "ranked" : "unranked", queue.getKitType().getColoredDisplayName()));
+
+            player.sendMessage(String.format(LEAVE_SOLO_MESSAGE, YELLOW + (queue.isRanked() ? "ranked" : "unranked"), queue.getKitType().getColoredDisplayName()));
         }
 
         InventoryUtils.resetInventoryDelayed(player);
@@ -142,7 +145,7 @@ public final class QueueHandler {
         queue.addToQueue(entry);
         partyQueueCache.put(party, entry);
 
-        party.message(String.format(JOIN_PARTY_MESSAGE, ranked ? "ranked" : "unranked", kitType.getColoredDisplayName()));
+        party.message(String.format(JOIN_PARTY_MESSAGE, YELLOW + (ranked ? "ranked" : "unranked"), kitType.getColoredDisplayName()));
         party.resetInventoriesDelayed();
         return true;
     }
@@ -160,7 +163,7 @@ public final class QueueHandler {
         partyQueueCache.remove(party);
 
         if (!silent) {
-            party.message(String.format(LEAVE_PARTY_MESSAGE, queue.isRanked() ? "ranked" : "unranked", queue.getKitType().getColoredDisplayName()));
+            party.message(String.format(LEAVE_PARTY_MESSAGE, YELLOW + (queue.isRanked() ? "ranked" : "unranked"), queue.getKitType().getColoredDisplayName()));
         }
 
         party.resetInventoriesDelayed();

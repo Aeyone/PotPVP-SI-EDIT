@@ -46,24 +46,24 @@ final class PostMatchStatisticsButton extends Button {
 
     @Override
     public String getName(Player player) {
-        return ChatColor.GREEN + "Match Stats";
+        return ChatColor.DARK_AQUA + "Match Stats";
     }
 
     @Override
     public List<String> getDescription(Player player) {
         List<String> description = Lists.newArrayList();
 
-        description.add(ChatColor.LIGHT_PURPLE + "Hits:" + ChatColor.YELLOW + " " + this.totalHits);
-        description.add(ChatColor.LIGHT_PURPLE + "Blocked Hits:" + ChatColor.YELLOW + " " + this.blockedHits);
-        description.add(ChatColor.LIGHT_PURPLE + "Longest Combo:" + ChatColor.YELLOW + " " + this.longestCombo);
+        description.add(ChatColor.WHITE + "Hits:" + ChatColor.AQUA + " " + this.totalHits);
+        description.add(ChatColor.WHITE + "Blocked Hits:" + ChatColor.AQUA + " " + this.blockedHits);
+        description.add(ChatColor.WHITE + "Longest Combo:" + ChatColor.AQUA + " " + this.longestCombo);
 
         if (healingMethodUsed == HealingMethod.POTIONS) {
             int heal = getAccuracy(thrownHp, missedHp);
-            description.add(ChatColor.LIGHT_PURPLE + "Potion Accuracy: " + ChatColor.YELLOW + (heal == -1 ? "N/A" : heal + "%"));
+            description.add(ChatColor.WHITE + "Potion Accuracy: " + ChatColor.AQUA + (heal == -1 ? "N/A" : heal + "%"));
 
             if (kitType.getId().equals("DEBUFF") || kitType.getId().equals("VANILLA")) {
                 int debuff = getAccuracy(thrownDebuffs, missedDebuffs);
-                description.add(ChatColor.LIGHT_PURPLE + "Debuff Accuracy: " + ChatColor.YELLOW + (debuff == -1 ? "N/A" : debuff + "%"));
+                description.add(ChatColor.WHITE + "Debuff Accuracy: " + ChatColor.AQUA + (debuff == -1 ? "N/A" : debuff + "%"));
             }
         }
         return description;

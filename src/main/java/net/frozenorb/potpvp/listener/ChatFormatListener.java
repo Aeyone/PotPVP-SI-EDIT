@@ -23,7 +23,7 @@ public final class ChatFormatListener implements Listener {
         if (match != null && PotPvPSI.getInstance().getReplayService() != null) {
             PotPvPSI.getInstance().getReplayService().recordings().message(
                     match,
-                ChatColor.GOLD + "[Replay] " +
+                PotPvPSI.getInstance().getDominantColor() + "[Replay] " +
                     ChatColor.WHITE + (player.isOp() ? ChatColor.ITALIC : "") + player.getName() +
                     ChatColor.RESET + ": " +
                     ChatColor.GRAY + s

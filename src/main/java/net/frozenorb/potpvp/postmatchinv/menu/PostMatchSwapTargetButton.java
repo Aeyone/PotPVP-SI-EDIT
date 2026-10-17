@@ -31,7 +31,7 @@ final class PostMatchSwapTargetButton extends Button {
 
     @Override
     public String getName(Player player) {
-        return ChatColor.GREEN + "View " + UUIDUtils.name(newTarget.getPlayerUuid()) + "'s inventory";
+        return ChatColor.DARK_AQUA + "View " + UUIDUtils.name(newTarget.getPlayerUuid()) + "'s inventory";
     }
     PostMatchSwapTargetButton(PostMatchPlayer newTarget, List<PostMatchPlayer> players, String matchId, java.util.UUID owner, java.util.function.Consumer<Player> back) {
         this(newTarget, players, matchId); returnOwner = owner; returnMenu = back;
@@ -41,7 +41,7 @@ final class PostMatchSwapTargetButton extends Button {
     public List<String> getDescription(Player player) {
         return ImmutableList.of(
             "",
-            ChatColor.YELLOW + "Swap your view to " + UUIDUtils.name(newTarget.getPlayerUuid()) + "'s inventory"
+            ChatColor.WHITE + "Swap your view to " + UUIDUtils.name(newTarget.getPlayerUuid()) + "'s inventory"
         );
     }
 

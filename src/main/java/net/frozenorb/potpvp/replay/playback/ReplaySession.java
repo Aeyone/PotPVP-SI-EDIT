@@ -211,7 +211,7 @@ public final class ReplaySession {
             lines.add("  ");
         }
         lines.add(PotPvPSI.getInstance().getDominantColor() + "&lDuration: &f" + time(Math.min(clock.getPlayhead(), recording.metadata.durationTicks)) + "/" + time(recording.metadata.durationTicks));
-        lines.add("&7Speed: &f" + (clock.getSpeed() == 1 ? "1" : clock.getSpeed()) + "x");
+        lines.add("&bSpeed: &f" + (clock.getSpeed() == 1 ? "1" : clock.getSpeed()) + "x");
         if (clock.getState() == ReplayClock.State.PAUSED) lines.add("&ePAUSED");
         if (clock.getState() == ReplayClock.State.FINISHED) lines.add("&eReplay finished");
         if (clock.getState() == ReplayClock.State.SEEKING) lines.add("&eSeeking...");
@@ -242,7 +242,7 @@ public final class ReplaySession {
             String[] values = stats.get(p.uuid.toString());
             lines.put(column + row, color + p.name + (values == null ? "" : " &7(" + values[2] + "ms)"));
             if (Objects.equals(matchType, "1v1") && values != null && !values[1].equals("-1")) {
-                lines.put(column + 7, "&7Accuracy: " + getAccuracyColor(Integer.parseInt(values[1])) + values[1] + "%");
+                lines.put(column + 7, "&fAccuracy: " + getAccuracyColor(Integer.parseInt(values[1])) + values[1] + "%");
             }
         }
         tabLines = Collections.unmodifiableMap(lines);

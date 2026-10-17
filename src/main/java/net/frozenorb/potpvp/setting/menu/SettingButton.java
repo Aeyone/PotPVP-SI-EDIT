@@ -38,10 +38,6 @@ final class SettingButton extends Button {
     public List<String> getDescription(Player player) {
         List<String> description = new ArrayList<>();
 
-        description.add("");
-        description.addAll(setting.getDescription());
-        description.add("");
-
         if (PotPvPSI.getInstance().getSettingHandler().getSetting(player, setting)) {
             description.add(ENABLED_ARROW + setting.getEnabledText());
             description.add(DISABLED_SPACER + setting.getDisabledText());

@@ -38,15 +38,15 @@ public final class PartyInfoCommand {
         String members = Joiner.on(", ").join(PatchedPlayerUtils.mapToNames(party.getMembers()));
 
         sender.sendMessage(ChatColor.GRAY + PotPvPLang.LONG_LINE);
-        sender.sendMessage(ChatColor.YELLOW + "Leader: " + ChatColor.GOLD + leaderName);
-        sender.sendMessage(ChatColor.YELLOW + "Members " + ChatColor.GOLD + "(" + memberCount + ")" + ChatColor.YELLOW + ": " + ChatColor.GRAY + members);
+        sender.sendMessage(ChatColor.WHITE + "Leader: " + PotPvPSI.getInstance().dominantColor + leaderName);
+        sender.sendMessage(ChatColor.WHITE + "Members " + PotPvPSI.getInstance().dominantColor + "(" + memberCount + ")" + ChatColor.WHITE + ": " + ChatColor.GRAY + members);
 
         switch (party.getAccessRestriction()) {
             case PUBLIC:
-                sender.sendMessage(ChatColor.YELLOW + "Privacy: " + ChatColor.GREEN + "Open");
+                sender.sendMessage(ChatColor.WHITE + "Privacy: " + ChatColor.GREEN + "Open");
                 break;
             case INVITE_ONLY:
-                sender.sendMessage(ChatColor.YELLOW + "Privacy: " + ChatColor.GOLD + "Invite-Only");
+                sender.sendMessage(ChatColor.WHITE + "Privacy: " + PotPvPSI.getInstance().dominantColor + "Invite-Only");
                 break;
             case PASSWORD:
                 // leader can see password by hovering

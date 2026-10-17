@@ -7,8 +7,10 @@ import net.frozenorb.potpvp.elo.EloHandler;
 import net.frozenorb.potpvp.kittype.KitType;
 import net.frozenorb.potpvp.party.Party;
 import net.frozenorb.qlib.tab.TabLayout;
+import net.frozenorb.qlib.util.PlayerUtils;
 import net.frozenorb.qlib.util.UUIDUtils;
 
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
@@ -22,53 +24,44 @@ final class LobbyLayoutProvider implements BiConsumer<Player, TabLayout> {
     @Override
     public void accept(Player player, TabLayout tabLayout) {
         Party party = PotPvPSI.getInstance().getPartyHandler().getParty(player);
-        EloHandler eloHandler = PotPvPSI.getInstance().getEloHandler();
 
-        rankings: {
-            tabLayout.set(1, 3, PotPvPSI.getInstance().getDominantColor().toString() + ChatColor.BOLD + "Your Rankings");
+        int cur = 3;
 
-            int x = 0;
-            int y = 4;
-
-            for (KitType kitType : KitType.getAllTypes()) {
-                if (kitType.isHidden() || !kitType.isSupportsRanked()) {
-                    continue;
-                }
-
-                tabLayout.set(x++, y, PotPvPSI.getInstance().getDominantColor() + kitType.getDisplayName() + " - " + eloHandler.getElo(player.getUniqueId(), kitType));
-
-                if (x == 3) {
-                    x = 0;
-                    y++;
-                }
-            }
-        }
-
-        party: {
-            if (party == null) {
-                return;
-            }
-
-            tabLayout.set(1, 8, ChatColor.BLUE.toString() + ChatColor.BOLD + "Your Party");
+        if (party != null) {
+            tabLayout.set(1, cur ++, ChatColor.BLUE.toString() + ChatColor.BOLD + "Your Party");
 
             int x = 0;
-            int y = 9;
 
             for (UUID member : getOrderedMembers(player, party)) {
                 int ping = PotPvPLayoutProvider.getPingOrDefault(member);
                 String suffix = member == party.getLeader() ? ChatColor.GRAY + "*" : "";
                 String displayName = ChatColor.BLUE + UUIDUtils.name(member) + suffix;
 
-                tabLayout.set(x++, y, displayName, ping);
+                tabLayout.set(x++, cur, displayName, ping);
 
-                if (x == 3 && y == PotPvPLayoutProvider.MAX_TAB_Y) {
+                if (x == 3 && cur == PotPvPLayoutProvider.MAX_TAB_Y) {
                     break;
                 }
 
                 if (x == 3) {
                     x = 0;
-                    y++;
+                    cur++;
                 }
+            }
+            if (x != 0) cur ++;
+            cur ++;
+        }
+
+        tabLayout.set(1, cur ++, PotPvPSI.getInstance().getDominantColor().toString() + ChatColor.BOLD + "Online Players");
+
+        int x = 0;
+
+        for (Player p : Bukkit.getServer().getOnlinePlayers()) {
+            tabLayout.set(x++, cur, p.getDisplayName(), PlayerUtils.getPing(p));
+
+            if (x == 3) {
+                x = 0;
+                cur++;
             }
         }
     }

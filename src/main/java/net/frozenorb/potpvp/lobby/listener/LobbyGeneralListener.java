@@ -4,11 +4,13 @@ import net.frozenorb.potpvp.PotPvPSI;
 import net.frozenorb.potpvp.bot.BotPendingData;
 import net.frozenorb.potpvp.bot.BotPendingType;
 import org.bukkit.GameMode;
+import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
@@ -150,8 +152,17 @@ public final class LobbyGeneralListener implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.MONITOR)
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerInteract(PlayerInteractEvent event) {
+        if (event.getAction() == Action.PHYSICAL && event.getClickedBlock() != null) {
+            Material type = event.getClickedBlock().getType();
+            if (type == Material.STONE_PLATE || type == Material.WOOD_PLATE
+                || type == Material.IRON_PLATE || type == Material.GOLD_PLATE) {
+                // Stepping on a plate is allowed; keep any cancellation from other protections.
+                return;
+            }
+        }
+
         GameMode gameMode = event.getPlayer().getGameMode();
 
         if (lobbyHandler.isInLobby(event.getPlayer()) && gameMode != GameMode.CREATIVE) {

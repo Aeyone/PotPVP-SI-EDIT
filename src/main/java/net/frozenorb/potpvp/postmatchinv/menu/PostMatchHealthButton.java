@@ -20,7 +20,7 @@ final class PostMatchHealthButton extends Button {
 
     @Override
     public String getName(Player player) {
-        return ChatColor.GREEN.toString() + health + "/20 ❤";
+        return ChatColor.DARK_AQUA.toString() + health + "/20 ❤";
     }
 
     @Override

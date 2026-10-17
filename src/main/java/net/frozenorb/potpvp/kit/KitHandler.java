@@ -3,7 +3,6 @@ package net.frozenorb.potpvp.kit;
 import com.google.common.collect.ImmutableList;
 
 import com.mongodb.client.MongoCollection;
-import com.mongodb.util.JSON;
 
 import net.frozenorb.potpvp.PotPvPSI;
 import net.frozenorb.potpvp.kit.listener.KitEditorListener;
@@ -79,10 +78,13 @@ public final class KitHandler {
     public void saveKitsAsync(Player player) {
         Bukkit.getScheduler().runTaskAsynchronously(PotPvPSI.getInstance(), () -> {
             MongoCollection<Document> collection = MongoUtils.getCollection(MONGO_COLLECTION_NAME);
-            List kitJson = (List) JSON.parse(PotPvPSI.getGson().toJson(kitData.getOrDefault(player.getUniqueId(), ImmutableList.of())));
+            String json = PotPvPSI.getGson().toJson(
+                kitData.getOrDefault(player.getUniqueId(), ImmutableList.of())
+            );
 
+            Document kitDocument = Document.parse("{\"kits\":" + json + "}");
             Document query = new Document("_id", player.getUniqueId().toString());
-            Document kitUpdate = new Document("$set", new Document("kits", kitJson));
+            Document kitUpdate = new Document("$set", kitDocument);
 
             collection.updateOne(query, kitUpdate, MongoUtils.UPSERT_OPTIONS);
         });
@@ -122,7 +124,11 @@ public final class KitHandler {
             List kits = playerKits.get("kits", List.class);
             Type listKit = new TypeToken<List<Kit>>() {}.getType();
 
-            kitData.put(playerUuid, PotPvPSI.getGson().fromJson(JSON.serialize(kits), listKit));
+            kitData.put(playerUuid, PotPvPSI.getGson().fromJson(
+                    PotPvPSI.getGson().toJson(kits),
+                    listKit
+                )
+            );
         }
     }
 

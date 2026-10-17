@@ -1,5 +1,7 @@
 package net.frozenorb.potpvp.postmatchinv;
 
+import net.frozenorb.potpvp.PotPvPLang;
+import net.frozenorb.potpvp.PotPvPSI;
 import net.frozenorb.potpvp.match.MatchTeam;
 import net.frozenorb.qlib.util.UUIDUtils;
 import net.md_5.bungee.api.ChatColor;
@@ -23,9 +25,9 @@ public final class PostMatchInvLang {
     public static final String LINE = ChatColor.GRAY.toString() + ChatColor.STRIKETHROUGH + "-----------------------------------------------------";
     static final String INVENTORY_HEADER = ChatColor.GOLD + "Post-Match Inventories " + ChatColor.GRAY + "(click name to view)";
 
-    private static final String WINNER = ChatColor.GREEN + "Winner:" + ChatColor.GRAY;
-    private static final String LOSER = ChatColor.RED + "Loser:" + ChatColor.GRAY;
-    private static final String PARTICIPANTS = ChatColor.GREEN + "Participants:";
+    private static final String WINNER = PotPvPLang.LEFT_ARROW + ChatColor.GREEN + "Winner: " + ChatColor.GRAY;
+    private static final String LOSER = PotPvPLang.LEFT_ARROW + ChatColor.RED + "Loser: " + ChatColor.GRAY;
+    private static final String PARTICIPANTS = PotPvPLang.LEFT_ARROW + ChatColor.GREEN + "Participants: ";
 
     private static final TextComponent COMMA_COMPONENT = new TextComponent(", ");
 
@@ -36,9 +38,11 @@ public final class PostMatchInvLang {
     static Object[] gen1v1PlayerInvs(UUID winner, UUID loser, String matchID) {
         return new Object[] {
             new TextComponent[] {
-                new TextComponent(ChatColor.GREEN + "Winner: "),
+                new TextComponent(WINNER),
                 clickToViewLine(winner, matchID),
-                new TextComponent(ChatColor.GRAY + " - " + ChatColor.RED + "Loser: "),
+            },
+            new TextComponent[] {
+                new TextComponent(LOSER),
                 clickToViewLine(loser, matchID)
             }
         };
@@ -51,20 +55,16 @@ public final class PostMatchInvLang {
 
     static Object[] genSpectatorInvs(Set<UUID> winner, Set<UUID> loser, String matchID) {
         return new Object[] {
-            WINNER,
-            clickToViewLine(winner, matchID),
-            LOSER,
-            clickToViewLine(loser, matchID),
+            clickToViewLine(winner, matchID, new TextComponent(WINNER)),
+            clickToViewLine(loser, matchID, new TextComponent(LOSER)),
         };
     }
 
     // when viewing a 2 team match as a participant
     static Object[] genTeamInvs(MatchTeam viewer, MatchTeam winner, MatchTeam loser, String matchID) {
         return new Object[] {
-            WINNER + (viewer == winner ? " (Your team)" : " (Enemy team)"),
-            clickToViewLine(winner.getAllMembers(), matchID),
-            LOSER + (viewer == loser ? " (Your team)" : " (Enemy team)"),
-            clickToViewLine(loser.getAllMembers(), matchID),
+            clickToViewLine(winner.getAllMembers(), matchID, new TextComponent(WINNER)),
+            clickToViewLine(loser.getAllMembers(), matchID, new TextComponent(LOSER)),
         };
     }
 
@@ -79,8 +79,7 @@ public final class PostMatchInvLang {
 
     static Object[] genGenericMembers(Set<UUID> members, String matchID) {
         return new Object[] {
-            PARTICIPANTS,
-            clickToViewLine(members, matchID),
+            clickToViewLine(members, matchID, new TextComponent(PARTICIPANTS))
         };
     }
 
@@ -90,15 +89,16 @@ public final class PostMatchInvLang {
 
         component.setText(memberName);
         component.setColor(ChatColor.YELLOW);
-        component.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new ComponentBuilder(ChatColor.GREEN + "Click to view inventory of " + ChatColor.GOLD + memberName).create()));
+        component.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new ComponentBuilder(ChatColor.GREEN + "Click to view inventory of " + PotPvPSI.getInstance().dominantColor + memberName).create()));
         component.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/_ " + matchID + " " + memberName));
 
         return component;
     }
 
-    private static TextComponent[] clickToViewLine(Set<UUID> members, String matchID) {
+    private static TextComponent[] clickToViewLine(Set<UUID> members, String matchID, TextComponent prefix) {
         List<TextComponent> components = new ArrayList<>();
 
+        components.add(prefix);
         for (UUID member : members) {
             components.add(clickToViewLine(member, matchID));
             components.add(COMMA_COMPONENT);

@@ -106,10 +106,9 @@ public final class LobbyHandler {
 
         if (changed) {
             InventoryUtils.resetInventoryNow(player);
-
-            if (!mode) {
-                returnToLobbySkipItemSlot(player);
-            }
+        }
+        if (!mode) {
+            returnToLobbySkipItemSlot(player);
         }
     }
 

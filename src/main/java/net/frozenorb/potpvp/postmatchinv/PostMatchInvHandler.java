@@ -3,6 +3,7 @@ package net.frozenorb.potpvp.postmatchinv;
 import com.google.common.base.Joiner;
 import com.google.common.collect.ImmutableMap;
 
+import net.frozenorb.potpvp.PotPvPLang;
 import net.frozenorb.potpvp.PotPvPSI;
 import net.frozenorb.potpvp.match.Match;
 import net.frozenorb.potpvp.match.MatchTeam;
@@ -87,12 +88,12 @@ public final class PostMatchInvHandler {
 
             HoverEvent hover = new HoverEvent(
                 HoverEvent.Action.SHOW_TEXT,
-                spectatorNames.stream()
-                    .map(n -> new TextComponent(ChatColor.AQUA + n + '\n'))
-                    .toArray(BaseComponent[]::new)
+                new BaseComponent[] {
+                    new TextComponent(ChatColor.AQUA + String.join("\n", spectatorNames))
+                }
             );
 
-            spectatorLine = new ComponentBuilder("Spectators (" + spectatorNames.size() + "): ").color(ChatColor.AQUA)
+            spectatorLine = new ComponentBuilder(PotPvPLang.LEFT_ARROW + ChatColor.AQUA + "Spectators (" + spectatorNames.size() + "): ").color(ChatColor.AQUA)
                 .append(firstFourNames).color(ChatColor.GRAY).event(hover)
                 .create();
         } else {
@@ -137,17 +138,17 @@ public final class PostMatchInvHandler {
     }
 
     private void sendPostMatch(Player player, Object[] lines, BaseComponent[] spectatorLine, String id, net.frozenorb.potpvp.kittype.KitType kit) {
-        player.sendMessage(PostMatchInvLang.LINE);
-        player.sendMessage(PotPvPSI.getInstance().getDominantColor() + "Post-Match Inventories " + ChatColor.GRAY + "(click name to view)");
+        player.sendMessage("");
         for (Object line : lines) {
             if (line instanceof TextComponent[]) player.spigot().sendMessage((TextComponent[]) line);
             else if (line instanceof TextComponent) player.spigot().sendMessage((TextComponent) line);
             else if (line instanceof String) player.sendMessage((String) line);
         }
         if (spectatorLine != null) player.spigot().sendMessage(spectatorLine);
-        if (PotPvPSI.getInstance().getReplayService() != null)
+        if (PotPvPSI.getInstance().getReplayService() != null) {
             PotPvPSI.getInstance().getReplayService().menus().replayLine(player, id, kit);
-        player.sendMessage(PostMatchInvLang.LINE);
+        }
+        player.sendMessage("");
     }
 
     private void createInvMessages(Match match, Map<UUID, Object[]> invMessages) {

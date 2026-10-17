@@ -4,6 +4,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.*;
 
+import net.frozenorb.potpvp.PotPvPLang;
 import net.frozenorb.potpvp.PotPvPSI;
 import net.frozenorb.potpvp.kittype.KitType;
 import net.frozenorb.potpvp.replay.ReplayService;
@@ -25,7 +26,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import static net.frozenorb.potpvp.PotPvPLang.LEFT_ARROW;
-import static net.frozenorb.potpvp.PotPvPLang.RIGHT_ARROW;
+
 
 /** GUI navigation and player-bound chat callbacks. */
 public final class ReplayMenus implements Listener {
@@ -148,7 +149,7 @@ public final class ReplayMenus implements Listener {
             item(
                 Material.WATCH,
                 0,
-                LEFT_ARROW + "&b&lSpeed Setting" + RIGHT_ARROW
+                "&bSpeed Setting"
             ),
             (player, replay) ->
                 new ReplaySpeedMenu(replay).openMenu(player)
@@ -159,7 +160,7 @@ public final class ReplayMenus implements Listener {
             item(
                 Material.IRON_PLATE,
                 0,
-                LEFT_ARROW + "&e&lBackward 5 Seconds" + RIGHT_ARROW
+                "&eBackward 5 Seconds"
             ),
             (player, replay) -> {
                 replay.seek((replay.clock().getPlayhead() - 100) / 20);
@@ -172,9 +173,7 @@ public final class ReplayMenus implements Listener {
             item(
                 Material.INK_SACK,
                 paused ? 8 : 10,
-                LEFT_ARROW
-                    + (paused ? "&a&lPlay" : "&7&lPause")
-                    + RIGHT_ARROW
+                paused ? "&aPlay" : "&7Pause"
             ),
             (player, replay) -> {
                 if (replay.clock().getState() == ReplayClock.State.FINISHED) {
@@ -194,7 +193,7 @@ public final class ReplayMenus implements Listener {
             item(
                 Material.GOLD_PLATE,
                 0,
-                LEFT_ARROW + "&e&lForward 5 Seconds" + RIGHT_ARROW
+                "&eForward 5 Seconds"
             ),
             (player, replay) -> {
                 replay.seek((replay.clock().getPlayhead() + 100) / 20);
@@ -207,7 +206,7 @@ public final class ReplayMenus implements Listener {
             item(
                 Material.FIRE,
                 0,
-                LEFT_ARROW + "&c&lExit Replay" + RIGHT_ARROW
+                "&cExit Replay"
             ),
             (player, replay) -> {
                 player.closeInventory();
@@ -267,8 +266,7 @@ public final class ReplayMenus implements Listener {
     }
     public void replayLine(Player p, String id, KitType kit) {
         if (!service.hasReplay(id)) return;
-        p.sendMessage("\n");
-        new FancyMessage("Match Replay: ").color(ChatColor.GRAY).then("[Watch]").color(ChatColor.AQUA)
+        new FancyMessage(LEFT_ARROW ).then("Replay: ").color(ChatColor.GRAY).then("[Watch]").color(ChatColor.AQUA)
             .command("/replay " + id).tooltip(ChatColor.GREEN + "Click to view a replay of this fight.")
             .then(" ").then("[Save]").color(ChatColor.GREEN)
             .command(callback(p, id, v -> save(v, id, kit, null))).tooltip(ChatColor.GREEN + "Click to save this replay of this fight.").send(p);

@@ -24,7 +24,7 @@ public final class PostMatchProfileButton extends Button {
 
     @Override
     public String getName(Player player) {
-        return ChatColor.GREEN + "View " + target.getLastUsername() + "'s Profile";
+        return ChatColor.DARK_AQUA + "View " + target.getLastUsername() + "'s Profile";
     }
 
     @Override
@@ -36,8 +36,8 @@ public final class PostMatchProfileButton extends Button {
     public List<String> getDescription(Player player) {
         return ImmutableList.of(
             "",
-            ChatColor.YELLOW + " View Match History " + ChatColor.GRAY + "(Left-Click)",
-            ChatColor.YELLOW + " View Total Stats " + ChatColor.GRAY + "(Shift-Click)"
+            ChatColor.WHITE + " View Match History " + ChatColor.GRAY + "(Left-Click)",
+            ChatColor.WHITE + " View Total Stats " + ChatColor.GRAY + "(Shift-Click)"
         );
     }
 

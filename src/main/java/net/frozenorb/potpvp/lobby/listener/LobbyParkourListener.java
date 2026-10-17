@@ -34,7 +34,6 @@ public class LobbyParkourListener implements Listener {
             Block block = event.getClickedBlock();
 
             if (block.getType() == Material.IRON_PLATE) {
-                event.setCancelled(true);
                 if (block.getRelative(BlockFace.DOWN).getType() == Material.EMERALD_BLOCK) {
                     if (Parkour.getStartingCheckpoint() == null) {
                         Parkour.setStartingCheckpoint(new Parkour.Checkpoint(block.getLocation()));
@@ -59,7 +58,6 @@ public class LobbyParkourListener implements Listener {
                     }
                 }
             } else if (block.getType() == Material.GOLD_PLATE) {
-                event.setCancelled(true);
                 Parkour parkour = parkourMap.get(player.getUniqueId());
                 if (parkour != null) {
                     Parkour.Checkpoint checkpoint = parkour.getCheckpoint();

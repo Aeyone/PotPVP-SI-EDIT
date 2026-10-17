@@ -25,7 +25,7 @@ final class PostMatchPotionEffectsButton extends Button {
 
     @Override
     public String getName(Player player) {
-        return ChatColor.GREEN + "Potion Effects";
+        return ChatColor.DARK_AQUA + "Potion Effects";
     }
 
     @Override
@@ -33,9 +33,10 @@ final class PostMatchPotionEffectsButton extends Button {
         if (!effects.isEmpty()) {
             return effects.stream()
                 .map(effect ->
-                    ChatColor.AQUA +
+                    ChatColor.WHITE +
                     formatEffectType(effect.getType()) +
                     " " +
+                    ChatColor.AQUA +
                     (effect.getAmplifier() + 1) + // 0-indexed to 1-indexed
                     ChatColor.GRAY +
                     " - " +

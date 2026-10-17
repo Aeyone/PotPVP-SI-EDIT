@@ -67,7 +67,7 @@ public final class PotPvPLang {
         } else if (accuracy < 100){
             return ChatColor.GREEN;
         } else {
-            return ChatColor.GOLD;
+            return ChatColor.DARK_AQUA;
         }
     }
 }

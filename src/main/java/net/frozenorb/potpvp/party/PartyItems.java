@@ -8,8 +8,6 @@ import org.bukkit.inventory.ItemStack;
 
 import lombok.experimental.UtilityClass;
 
-import static net.frozenorb.potpvp.PotPvPLang.LEFT_ARROW;
-import static net.frozenorb.potpvp.PotPvPLang.RIGHT_ARROW;
 import static org.bukkit.ChatColor.*;
 
 @UtilityClass
@@ -24,18 +22,18 @@ public final class PartyItems {
     public static final ItemStack OTHER_PARTIES_ITEM = new ItemStack(Material.SKULL_ITEM);
 
     static {
-        ItemUtils.setDisplayName(LEAVE_PARTY_ITEM, LEFT_ARROW + RED + BOLD + "Leave Party" + RIGHT_ARROW);
-        ItemUtils.setDisplayName(ASSIGN_CLASSES, LEFT_ARROW + GOLD + BOLD + "HCF Kits" + RIGHT_ARROW);
-        ItemUtils.setDisplayName(START_TEAM_SPLIT_ITEM, LEFT_ARROW + YELLOW + BOLD + "Start Team Split" + RIGHT_ARROW);
-        ItemUtils.setDisplayName(START_FFA_ITEM, LEFT_ARROW + YELLOW + BOLD + "Start Party FFA" + RIGHT_ARROW);
-        ItemUtils.setDisplayName(OTHER_PARTIES_ITEM, LEFT_ARROW + GREEN + BOLD + "Other Parties" + RIGHT_ARROW);
+        ItemUtils.setDisplayName(LEAVE_PARTY_ITEM, RED + "Leave Party");
+        ItemUtils.setDisplayName(ASSIGN_CLASSES, GOLD + "HCF Kits");
+        ItemUtils.setDisplayName(START_TEAM_SPLIT_ITEM, YELLOW + "Start Team Split");
+        ItemUtils.setDisplayName(START_FFA_ITEM, YELLOW + "Start Party FFA");
+        ItemUtils.setDisplayName(OTHER_PARTIES_ITEM, GREEN + "Other Parties");
     }
 
     public static ItemStack icon(Party party) {
         ItemStack item = new ItemStack(ICON_TYPE);
 
         String leaderName = UUIDUtils.name(party.getLeader());
-        String displayName = LEFT_ARROW + AQUA.toString() + BOLD + leaderName + AQUA + "'s Party" + RIGHT_ARROW;
+        String displayName = AQUA.toString() + leaderName + AQUA + "'s Party";
 
         ItemUtils.setDisplayName(item, displayName);
         return item;

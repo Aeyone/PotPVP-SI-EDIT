@@ -54,6 +54,7 @@ import net.frozenorb.potpvp.kittype.KitType;
 import net.frozenorb.potpvp.kittype.KitTypeJsonAdapter;
 import net.frozenorb.potpvp.kittype.KitTypeParameterType;
 import net.frozenorb.potpvp.listener.BasicPreventionListener;
+import net.frozenorb.potpvp.listener.WorldEntityListener;
 import net.frozenorb.potpvp.listener.BowHealthListener;
 import net.frozenorb.potpvp.listener.ChatFormatListener;
 import net.frozenorb.potpvp.listener.ChatToggleListener;
@@ -130,13 +131,13 @@ public final class PotPvPSI extends JavaPlugin {
     @Getter private net.frozenorb.potpvp.replay.ReplayService replayService;
     private net.frozenorb.potpvp.replay.protocol.nms.v1_7_R4.CameraFlightBridge cameraFlight;
 
-    @Getter private ChatColor dominantColor = ChatColor.RED;
+    @Getter public ChatColor dominantColor = ChatColor.RED;
     private static String CHANNEL = "bot-chat";
 
     @Override
     public void onEnable() {
         //SpigotConfig.onlyCustomTab = true; // because we'll definitely forget
-        this.dominantColor = ChatColor.GOLD;
+        this.dominantColor = ChatColor.DARK_AQUA;
         instance = this;
         saveDefaultConfig();
 
@@ -149,25 +150,25 @@ public final class PotPvPSI extends JavaPlugin {
             world.setTime(6_000L);
         }
 
-        AtomicInteger index = new AtomicInteger(0);
-        Bukkit.getScheduler().runTaskTimer(this, () -> {
-            FancyMessage message = new FancyMessage("TIP: ").color(ChatColor.GOLD);
-
-            if (index.get() == 0) {
-                message.then("Don't like the server? Knockback sucks? ").color(ChatColor.GRAY)
-                        .then("[Click Here]").color(ChatColor.GREEN).command("/showmethedoor").tooltip(ChatColor.GREEN + ":)");
-
-                index.set(0);
-            } else {
-                message.then("Pots too slow? Learn to pot or disconnect!").color(ChatColor.GRAY);
-
-                index.incrementAndGet();
-            }
-
-            for (Player player : Bukkit.getOnlinePlayers()) {
-                message.send(player);
-            }
-        }, 5 * 60 * 20L, 5 * 60 * 20L);
+//        AtomicInteger index = new AtomicInteger(0);
+//        Bukkit.getScheduler().runTaskTimer(this, () -> {
+//            FancyMessage message = new FancyMessage("TIP: ").color(ChatColor.GOLD);
+//
+//            if (index.get() == 0) {
+//                message.then("Don't like the server? Knockback sucks? ").color(ChatColor.GRAY)
+//                        .then("[Click Here]").color(ChatColor.GREEN).command("/showmethedoor").tooltip(ChatColor.GREEN + ":)");
+//
+//                index.set(0);
+//            } else {
+//                message.then("Pots too slow? Learn to pot or disconnect!").color(ChatColor.GRAY);
+//
+//                index.incrementAndGet();
+//            }
+//
+//            for (Player player : Bukkit.getOnlinePlayers()) {
+//                message.send(player);
+//            }
+//        }, 5 * 60 * 20L, 5 * 60 * 20L);
 
         settingHandler = new SettingHandler();
         duelHandler = new DuelHandler();
@@ -201,6 +202,9 @@ public final class PotPvPSI extends JavaPlugin {
         }
 
         getServer().getPluginManager().registerEvents(new BasicPreventionListener(), this);
+        WorldEntityListener worldEntityListener = new WorldEntityListener();
+        worldEntityListener.enableManualSpawning();
+        getServer().getPluginManager().registerEvents(worldEntityListener, this);
         getServer().getPluginManager().registerEvents(new BowHealthListener(), this);
         getServer().getPluginManager().registerEvents(new ChatFormatListener(), this);
         getServer().getPluginManager().registerEvents(new ChatToggleListener(), this);

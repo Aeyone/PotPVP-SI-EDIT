@@ -46,7 +46,7 @@ final class MatchParticipantLayoutProvider implements BiConsumer<Player, TabLayo
                 } else {
                     int accuracy = match.getAccuracy(ourTeam.getFirstMember());
                     if (accuracy != -1 && settingHandler.getSetting(player, Setting.SHOW_POTION_ACC)) {
-                        tabLayout.set(0, y, ChatColor.GRAY + "Accuracy: " + getAccuracyColor(accuracy) + accuracy + "%");
+                        tabLayout.set(0, y, ChatColor.WHITE + "Accuracy: " + getAccuracyColor(accuracy) + accuracy + "%");
                         y += 2;
                     }
                     tabLayout.set(0, y, ChatColor.GREEN + ChatColor.BOLD.toString() + "You");
@@ -64,7 +64,7 @@ final class MatchParticipantLayoutProvider implements BiConsumer<Player, TabLayo
                 } else {
                     int accuracy = match.getAccuracy(otherTeam.getFirstMember());
                     if (accuracy != -1 && settingHandler.getSetting(player, Setting.SHOW_POTION_ACC)) {
-                        tabLayout.set(2, y, ChatColor.GRAY + "Accuracy: " + getAccuracyColor(accuracy) + accuracy + "%");
+                        tabLayout.set(2, y, ChatColor.WHITE + "Accuracy: " + getAccuracyColor(accuracy) + accuracy + "%");
                         y += 2;
                     }
                     tabLayout.set(2, y, ChatColor.RED + ChatColor.BOLD.toString() + "Opponent");

@@ -47,12 +47,8 @@ final class KitTypeButton extends Button {
         }
 
         if (!descriptionLines.isEmpty()) {
-            description.add("");
             description.addAll(descriptionLines);
         }
-
-        description.add("");
-        description.add(ChatColor.YELLOW + "Click here to select " +  ChatColor.BOLD + kitType.getDisplayName() + ChatColor.YELLOW + ".");
 
         return description;
     }

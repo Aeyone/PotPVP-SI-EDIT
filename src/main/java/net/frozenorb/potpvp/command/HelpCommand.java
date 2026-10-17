@@ -19,27 +19,21 @@ import java.util.List;
 public final class HelpCommand {
 
     private static final List<String> HELP_MESSAGE_HEADER = ImmutableList.of(
-        ChatColor.GOLD + PotPvPLang.LONG_LINE,
-        "§9§lPotPvP Help",
-        ChatColor.GOLD + PotPvPLang.LONG_LINE,
-        "§6§lRemember: §eMost things are clickable!",
-        ""
+        PotPvPSI.getInstance().getDominantColor() + PotPvPLang.LONG_LINE,
+        "§d§lHelp: "
     );
 
-    private static final List<String> HELP_MESSAGE_LOBBY = ImmutableList.of(
+    private static final List<String> HELP_MESSAGE = ImmutableList.of(
         "§9Common Commands:",
+        "§e/duel §7- Select a bot player to a duel",
         "§e/duel <player> §7- Challenge a player to a duel",
         "§e/party invite <player> §7- Invite a player to a party",
+        "§e/party help §7- Information on party commands",
+        "§e/spectate <player> §7- Spectate a player in a match",
         "",
         "§9Other Commands:",
-        "§e/party help §7- Information on party commands",
-        "§e/report <player> <reason> §7- Report a player for violating the rules",
-        "§e/request <message> §7- Request assistance from a staff member"
-    );
-
-    private static final List<String> HELP_MESSAGE_MATCH = ImmutableList.of(
-        "§9Common Commands:",
-        "§e/spectate <player> §7- Spectate a player in a match",
+        "§e/follow <player> §7- Follow a player's movements",
+        "§e/music §7- Listen to music",
         "§e/report <player> <reason> §7- Report a player for violating the rules",
         "§e/request <message> §7- Request assistance from a staff member"
     );
@@ -47,25 +41,15 @@ public final class HelpCommand {
     private static final List<String> HELP_MESSAGE_FOOTER = ImmutableList.of(
         "",
         "§9Server Information:",
-        "§eOfficial Teamspeak §7- §dts.minehq.com",
-        "§eOfficial Rules §7- §dwww.minehq.com/rules",
-        "§eStore §7- §dwww.minehq.com/store",
-     // "§ePotPvP Leaderboards §7- §dwww.minehq.com/stats/potpvp",
-        ChatColor.GOLD + PotPvPLang.LONG_LINE
+        "§eServer IP §7- §dmc.pokke.work",
+        "§eTeamspeak §7- §dts.pokke.work",
+        PotPvPSI.getInstance().getDominantColor() + PotPvPLang.LONG_LINE
     );
 
     @Command(names = {"help", "?", "halp", "helpme"}, permission = "")
     public static void help(Player sender) {
-        MatchHandler matchHandler = PotPvPSI.getInstance().getMatchHandler();
-
         HELP_MESSAGE_HEADER.forEach(sender::sendMessage);
-
-        if (matchHandler.isPlayingOrSpectatingMatch(sender)) {
-            HELP_MESSAGE_MATCH.forEach(sender::sendMessage);
-        } else {
-            HELP_MESSAGE_LOBBY.forEach(sender::sendMessage);
-        }
-
+        HELP_MESSAGE.forEach(sender::sendMessage);
         HELP_MESSAGE_FOOTER.forEach(sender::sendMessage);
     }
 
