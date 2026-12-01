@@ -291,8 +291,9 @@ public final class ReplayService implements AutoCloseable {
             throw new IllegalStateException("Replay storage is busy. Please try again.");
         }
         sender.sendMessage(
+                ChatColor.AQUA  +ChatColor.BOLD.toString() + "Replay > " +
                 ChatColor.YELLOW + "Invited " +
-                ChatColor.AQUA + target.getName() +
+                ChatColor.DARK_AQUA + target.getName() +
                 ChatColor.YELLOW + " to watch this replay."
         );
     }

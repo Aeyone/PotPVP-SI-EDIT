@@ -13,15 +13,14 @@ public final class ReplayInviteCommand {
     public static void replayInvite(Player sender, @Param(name = "player") Player target) {
         ReplayService replayService = PotPvPSI.getInstance().getReplayService();
         if (replayService == null) {
-            sender.sendMessage(ChatColor.RED + "Replays are currently unavailable.");
+            sender.sendMessage(ChatColor.AQUA  +ChatColor.BOLD.toString() + "Replay > " + ChatColor.RED + "Replays are currently unavailable.");
             return;
         }
 
         try {
-
             replayService.invite(sender, target);
         } catch (IllegalArgumentException | IllegalStateException ex) {
-            sender.sendMessage(ChatColor.RED + ex.getMessage());
+            sender.sendMessage(ChatColor.AQUA  +ChatColor.BOLD.toString() + "Replay > " + ChatColor.RED + ex.getMessage());
         }
     }
 }

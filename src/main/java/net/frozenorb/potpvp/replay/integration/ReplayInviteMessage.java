@@ -43,32 +43,40 @@ public final class ReplayInviteMessage {
         String kitName = kit == null ? metadata.kitName : kit.getDisplayName();
         String itemTag = NativeItemCodec.hoverTag(record.getButtonItem(target));
         target.spigot().sendMessage(create(sender.getName(), kitName, metadata.matchId, UUIDUtils.name(inventoryTarget) , itemTag));
-
-        new mkremins.fanciful.FancyMessage("Click here or type ").color(org.bukkit.ChatColor.GOLD)
-            .command("/replay accept " + sender.getName())
-            .tooltip(org.bukkit.ChatColor.GREEN + "Click to join.")
-            .then("/replay accept " + sender.getName()).color(org.bukkit.ChatColor.AQUA)
-            .command("/replay accept " + sender.getName())
-            .tooltip(org.bukkit.ChatColor.GREEN + "Click to join.")
-            .then(" to accept the invite.").color(org.bukkit.ChatColor.GOLD)
-            .command("/replay accept " + sender.getName())
-            .tooltip(org.bukkit.ChatColor.GREEN + "Click to join.").send(target);
     }
 
     public static TextComponent create(String sender, String kitName, String matchId, String inventoryTarget, String itemTag) {
-        TextComponent message = new TextComponent(sender);
-        message.setColor(ChatColor.AQUA);
+        TextComponent message = new TextComponent("");
+
+        TextComponent prefix = new TextComponent("Replay > ");
+        prefix.setColor(ChatColor.AQUA);
+        prefix.setBold(true);
+
+        TextComponent name = new TextComponent(sender);
+        name.setColor(ChatColor.DARK_AQUA);
+
         TextComponent intro = new TextComponent(" invited you to watch a ");
         intro.setColor(ChatColor.YELLOW);
-        message.addExtra(intro);
+
         TextComponent kit = new TextComponent(ChatColor.stripColor(kitName));
-        kit.setColor(ChatColor.AQUA);
+        kit.setColor(ChatColor.GREEN);
         kit.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_ITEM, new BaseComponent[]{new TextComponent(itemTag)}));
         kit.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/checkPostMatchInv " + matchId + " " + inventoryTarget));
-        message.addExtra(kit);
+
         TextComponent ending = new TextComponent(" replay. ");
         ending.setColor(ChatColor.YELLOW);
+
+        TextComponent accept = new TextComponent("[Accept]");
+        accept.setColor(ChatColor.GREEN);
+        accept.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new BaseComponent[]{new TextComponent(ChatColor.GREEN + "Click to accept.")}));
+        accept.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/replay accept " + sender));
+
+        message.addExtra(prefix);
+        message.addExtra(name);
+        message.addExtra(intro);
+        message.addExtra(kit);
         message.addExtra(ending);
+        message.addExtra(accept);
         return message;
     }
 }

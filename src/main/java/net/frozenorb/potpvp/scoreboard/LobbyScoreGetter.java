@@ -125,7 +125,6 @@ final class LobbyScoreGetter implements BiConsumer<Player, LinkedList<String>> {
             }
         }
 
-         scores.add("&7&omc.pokke.work");
     }
 
     private MatchQueueEntry getQueueEntry(Player player) {

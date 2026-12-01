@@ -55,6 +55,7 @@ final class MultiplexingScoreGetter implements ScoreGetter {
                 }
             }
         }
+        scores.add("&7&omc.pokke.work");
 
 //        addSeparators(scores);
     }
